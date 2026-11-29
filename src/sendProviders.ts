@@ -6,7 +6,7 @@ import {
   type TargetedDeliveryOutcome,
   type TargetedMessage,
   type TargetedSendProvider,
-} from '@omadia/channel-sdk';
+} from '@idaria/channel-sdk';
 
 import { WHATSAPP_CHANNEL_TYPE, systemAnswer, type AnswerEmitter } from './emit.js';
 import { jidToPhone } from './inbound.js';

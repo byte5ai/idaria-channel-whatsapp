@@ -4,12 +4,12 @@
  *
  * Node's built-in runner (`node:test`) + assert drive the tests; esbuild (an
  * existing dev dependency) bundles each `tests/*.test.ts` into `.test-build/`
- * first. The `@omadia/*` packages are provided by the omadia host at runtime
- * and are not installed here, so the tests resolve them from a local omadia
+ * first. The `@idaria/*` packages are provided by the idaria host at runtime
+ * and are not installed here, so the tests resolve them from a local idaria
  * checkout whose packages are built (`dist/`). Point at it with
  *
- *   OMADIA_CHANNEL_SDK_DIST   (default ../middleware/packages/harness-channel-sdk/dist/index.js)
- *   OMADIA_PLUGIN_API_DIST    (default ../middleware/packages/plugin-api/dist/index.js)
+ *   IDARIA_CHANNEL_SDK_DIST   (default ../middleware/packages/harness-channel-sdk/dist/index.js)
+ *   IDARIA_PLUGIN_API_DIST    (default ../middleware/packages/plugin-api/dist/index.js)
  *
  * Baileys stays external (installed from npm).
  */
@@ -28,19 +28,19 @@ const outDir = join(pkgRoot, '.test-build');
 
 const sdkDist = resolve(
   pkgRoot,
-  process.env.OMADIA_CHANNEL_SDK_DIST ?? '../middleware/packages/harness-channel-sdk/dist/index.js',
+  process.env.IDARIA_CHANNEL_SDK_DIST ?? '../middleware/packages/harness-channel-sdk/dist/index.js',
 );
 const pluginApiDist = resolve(
   pkgRoot,
-  process.env.OMADIA_PLUGIN_API_DIST ?? '../middleware/packages/plugin-api/dist/index.js',
+  process.env.IDARIA_PLUGIN_API_DIST ?? '../middleware/packages/plugin-api/dist/index.js',
 );
 
 for (const [name, file] of [
-  ['OMADIA_CHANNEL_SDK_DIST', sdkDist],
-  ['OMADIA_PLUGIN_API_DIST', pluginApiDist],
+  ['IDARIA_CHANNEL_SDK_DIST', sdkDist],
+  ['IDARIA_PLUGIN_API_DIST', pluginApiDist],
 ]) {
   if (!existsSync(file)) {
-    console.error(`${file} is missing — build the omadia packages and/or set ${name}`);
+    console.error(`${file} is missing — build the idaria packages and/or set ${name}`);
     process.exit(1);
   }
 }
@@ -64,8 +64,8 @@ await build({
   target: 'node20',
   outExtension: { '.js': '.mjs' },
   alias: {
-    '@omadia/channel-sdk': sdkDist,
-    '@omadia/plugin-api': pluginApiDist,
+    '@idaria/channel-sdk': sdkDist,
+    '@idaria/plugin-api': pluginApiDist,
   },
   external: ['@whiskeysockets/baileys', '@hapi/boom', 'qrcode', 'express'],
   logLevel: 'warning',

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import type { ConversationMessageEvent, IncomingTurn } from '@omadia/channel-sdk';
+import type { ConversationMessageEvent, IncomingTurn } from '@idaria/channel-sdk';
 
 import { createMessageEvents, handleAddressed, whatsAppInstallationKey, type DeliveryMode } from '../src/conversationMessages.js';
 import { buildIncomingTurn } from '../src/inbound.js';

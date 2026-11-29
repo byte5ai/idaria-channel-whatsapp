@@ -1,5 +1,5 @@
-import type { SpeakerHistoryStore } from '@omadia/channel-sdk';
-import type { MemoryAccessor } from '@omadia/plugin-api';
+import type { SpeakerHistoryStore } from '@idaria/channel-sdk';
+import type { MemoryAccessor } from '@idaria/plugin-api';
 
 const HISTORY_FILE = 'speaker-history.json';
 const MAX_CONVERSATIONS = 500;

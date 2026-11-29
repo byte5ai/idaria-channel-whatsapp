@@ -10,8 +10,8 @@ import {
   type ChannelHandle,
   type CoreApi,
   type IncomingTurn,
-} from '@omadia/channel-sdk';
-import type { PluginContext, RoutinesIntegration } from '@omadia/plugin-api';
+} from '@idaria/channel-sdk';
+import type { PluginContext, RoutinesIntegration } from '@idaria/plugin-api';
 
 import { createAdminRouter } from './adminRouter.js';
 import { createMessageEvents, handleAddressed, whatsAppInstallationKey, type DeliveryMode } from './conversationMessages.js';
@@ -39,17 +39,17 @@ import {
 export async function activate(ctx: PluginContext, core: CoreApi): Promise<ChannelHandle> {
   if (!ctx.memory) {
     throw new Error(
-      '@omadia/channel-whatsapp requires ctx.memory for auth-state persistence — declare permissions.memory in the manifest',
+      '@idaria/channel-whatsapp requires ctx.memory for auth-state persistence — declare permissions.memory in the manifest',
     );
   }
 
   const channelId = ctx.agentId;
-  const deviceName = ctx.config.get<string>('device_name') ?? 'Omadia';
+  const deviceName = ctx.config.get<string>('device_name') ?? 'idaria';
   const ignoreGroups = ctx.config.get<boolean>('ignore_groups') ?? true;
   const allowlist = parseAllowlist(ctx.config.get<string>('allowlist') ?? '');
 
   const state = createChannelState();
-  // Triggers and routines (spec 2042 §5.12, omadia#1086): published by the
+  // Triggers and routines (spec 2042 §5.12, idaria#1086): published by the
   // kernel only with a database. Absent = agents set no triggers or routines here.
   const routines = ctx.services.get<RoutinesIntegration>(ROUTINES_INTEGRATION_SERVICE);
 

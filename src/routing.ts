@@ -3,7 +3,7 @@ import {
   type ChannelRouteContext,
   type ChatAgent,
   type IncomingTurn,
-} from '@omadia/channel-sdk';
+} from '@idaria/channel-sdk';
 
 /** What the platform decided for one turn: the part of {@link ChannelResolveResult} the channel acts on. */
 export type TurnRoute = Pick<ChannelResolveResult, 'decision' | 'chatAgent' | 'notice' | 'speaker'>;

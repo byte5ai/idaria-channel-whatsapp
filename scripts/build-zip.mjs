@@ -7,7 +7,7 @@
  * resolves a plugin's bare imports against ITS OWN node_modules, so anything
  * the host doesn't already ship must be inlined. We therefore esbuild-bundle
  * `src/plugin.ts` → `dist/plugin.js` (ESM), keeping only the host-provided
- * peers (`@omadia/*`, `express`) external.
+ * peers (`@idaria/*`, `express`) external.
  *
  * Steps:
  *   1) esbuild bundle  → dist/plugin.js  (Baileys + qrcode inlined)
@@ -15,8 +15,8 @@
  *   3) verify dist/plugin.js exists
  *   4) zip into out/<id>-<version>.zip
  *
- * Run `npm run typecheck` separately for the tsc gate (needs the @omadia
- * type sources from the adjacent omadia-core checkout — see README).
+ * Run `npm run typecheck` separately for the tsc gate (needs the @idaria
+ * type sources from the adjacent idaria-core checkout — see README).
  */
 
 import { spawnSync } from 'node:child_process';
@@ -64,8 +64,8 @@ await build({
   banner: { js: ESM_BANNER },
   external: [
     // Host-provided peers — must NOT be inlined (resolve from host node_modules).
-    '@omadia/channel-sdk',
-    '@omadia/plugin-api',
+    '@idaria/channel-sdk',
+    '@idaria/plugin-api',
     'express',
     // Baileys optional deps we don't use (media transcode / link previews).
     // Kept external so the bundle stays lean; Baileys lazy-requires them in

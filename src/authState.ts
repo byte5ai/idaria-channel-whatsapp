@@ -9,7 +9,7 @@ import {
   type SignalKeyStore,
 } from '@whiskeysockets/baileys';
 
-import type { MemoryAccessor } from '@omadia/plugin-api';
+import type { MemoryAccessor } from '@idaria/plugin-api';
 
 /**
  * A persistent Baileys `AuthenticationState` backed by the plugin's
@@ -17,7 +17,7 @@ import type { MemoryAccessor } from '@omadia/plugin-api';
  * `useMultiFileAuthState`, but writing to the host's per-plugin memory store
  * instead of the local filesystem. This is what makes the linked WhatsApp
  * device survive restarts and redeploys: the signal creds + keys are written
- * under `/memories/agents/@omadia/channel-whatsapp/wa/…` and reloaded on the
+ * under `/memories/agents/@idaria/channel-whatsapp/wa/…` and reloaded on the
  * next `activate()`.
  *
  * Reference shape: github.com/WhiskeySockets/Baileys `useMultiFileAuthState`.

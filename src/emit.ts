@@ -5,7 +5,7 @@ import {
   type PendingInteractiveStore,
   type SemanticAnswer,
   type SpeakerHistoryStore,
-} from '@omadia/channel-sdk';
+} from '@idaria/channel-sdk';
 
 import { attachmentLines, mdToWhatsApp } from './renderer.js';
 

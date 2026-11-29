@@ -6,7 +6,7 @@ import {
   type QuestionCard,
   type SemanticAnswer,
   type TargetedPoll,
-} from '@omadia/channel-sdk';
+} from '@idaria/channel-sdk';
 
 import { createAnswerEmitter } from '../src/emit.js';
 import { createWhatsAppSendProviders, jidForTarget, type SendPolicy } from '../src/sendProviders.js';

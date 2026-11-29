@@ -1,16 +1,16 @@
 <div align="center">
 
-# @omadia/plugin-channel-whatsapp
+# @idaria/plugin-channel-whatsapp
 
-### Talk to your omadia agents from WhatsApp.
+### Talk to your idaria agents from WhatsApp.
 
-A signed omadia plugin that connects WhatsApp to your agent team over WhatsApp Web. It pairs as a linked device via QR code, so no WhatsApp Business API account is required.
+A signed idaria plugin that connects WhatsApp to your agent team over WhatsApp Web. It pairs as a linked device via QR code, so no WhatsApp Business API account is required.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-black.svg)](LICENSE)
-[![Built for omadia](https://img.shields.io/badge/built%20for-omadia-2496ED.svg)](https://github.com/byte5ai/omadia)
+[![Built for idaria](https://img.shields.io/badge/built%20for-idaria-2496ED.svg)](https://github.com/byte5ai/idaria)
 [![TypeScript](https://img.shields.io/badge/built%20with-TypeScript-3178C6.svg?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 
-[**Main repo**](https://github.com/byte5ai/omadia) · [**Website**](https://omadia.ai) · [**Plugin hub**](https://hub.omadia.ai) · [**What it does**](#what-it-does) · [**Install**](#install)
+[**Main repo**](https://github.com/byte5ai/idaria) · [**Website**](https://idaria.ai) · [**Plugin hub**](https://hub.idaria.ai) · [**What it does**](#what-it-does) · [**Install**](#install)
 
 🇩🇪 Diese Anleitung gibt es auch [auf Deutsch](./README.de.md).
 
@@ -18,15 +18,15 @@ A signed omadia plugin that connects WhatsApp to your agent team over WhatsApp W
 
 ---
 
-omadia is a self-hostable agentic OS: compose multi-agent teams from signed plugins, run them on your own machine, and get an auditable trail for every action. This plugin lets you reach those agents from WhatsApp. Main repo: [byte5ai/omadia](https://github.com/byte5ai/omadia).
+idaria is a self-hostable agentic OS: compose multi-agent teams from signed plugins, run them on your own machine, and get an auditable trail for every action. This plugin lets you reach those agents from WhatsApp. Main repo: [byte5ai/idaria](https://github.com/byte5ai/idaria).
 
 ## What it does
 
-Connects WhatsApp to omadia over WhatsApp Web (Baileys). It pairs as a linked device via QR code, so no WhatsApp Business API account is required. One-to-one chats are routed to your agents, and the reply comes back in the same chat. You can ignore groups and limit access with a number allowlist. The chat reads like a conversation with a colleague: plain text, no status reactions, footers or buttons. Long work shows the typing indicator and, after about eight seconds, one short acknowledgement.
+Connects WhatsApp to idaria over WhatsApp Web (Baileys). It pairs as a linked device via QR code, so no WhatsApp Business API account is required. One-to-one chats are routed to your agents, and the reply comes back in the same chat. You can ignore groups and limit access with a number allowlist. The chat reads like a conversation with a colleague: plain text, no status reactions, footers or buttons. Long work shows the typing indicator and, after about eight seconds, one short acknowledgement.
 
-## How it works in omadia
+## How it works in idaria
 
-A channel plugin (`kind: channel`). The omadia kernel activates it from `manifest.yaml`. The plugin opens a WhatsApp Web session, forwards each inbound chat to the agent runtime, and sends the response back. It needs an LLM provider assigned to the agent runtime first.
+A channel plugin (`kind: channel`). The idaria kernel activates it from `manifest.yaml`. The plugin opens a WhatsApp Web session, forwards each inbound chat to the agent runtime, and sends the response back. It needs an LLM provider assigned to the agent runtime first.
 
 ## Addressing an agent
 
@@ -35,7 +35,7 @@ A channel plugin (`kind: channel`). The omadia kernel activates it from `manifes
 Instead you choose the agent in the chat:
 
 - `/agents` lists the agents available to you in this channel.
-- `/agent Mira` selects Mira for you in this conversation. The omadia kernel stores the selection and confirms it once with a system message. Only agents the operator made available to you in WhatsApp can be selected.
+- `/agent Mira` selects Mira for you in this conversation. The idaria kernel stores the selection and confirms it once with a system message. Only agents the operator made available to you in WhatsApp can be selected.
 - `/agent` on its own clears your selection; the binding or the default agent applies again.
 - The plugin does not parse the commands. WhatsApp has no native bot commands, so the text is passed on as an ordinary message to the agent the platform resolved for the conversation, and that agent carries the command out.
 
@@ -49,7 +49,7 @@ Who is speaking: with one agent in a conversation there is no name line. Where s
 
 ## Polls and questions
 
-An agent can ask you a poll or a question (for example in a facilitated discussion). WhatsApp has no native poll or card here, so the omadia kernel posts it as plain, numbered text in an ordinary message and keeps the question open. You answer by typing: the number of an option (`2`), several numbers (`1,3`), a ranking (`2,1,3`), `ja` / `nein`, a number or a date (`2026-12-01`). In a group, reply to the question message (or @mention the bot); in a direct chat a message that addresses the bot is enough when one question is open. The kernel reads the reply and turns it into the same structured answer a card click would be, and then the agent does not also reply to it (the plugin asks the kernel before it starts a turn, waiting at most 1.5 s); a message that does not answer stays an ordinary message. The plugin has no card code of its own: it reports the id of the message it sent and tells the kernel about every inbound message with the message it quotes (`replyToMessageId`) and whether it addresses the bot (`addressedToBot`). Where the kernel reads every message of a group for a facilitation, the plugin also reports unaddressed group messages and starts no turn of its own for addressed ones.
+An agent can ask you a poll or a question (for example in a facilitated discussion). WhatsApp has no native poll or card here, so the idaria kernel posts it as plain, numbered text in an ordinary message and keeps the question open. You answer by typing: the number of an option (`2`), several numbers (`1,3`), a ranking (`2,1,3`), `ja` / `nein`, a number or a date (`2026-12-01`). In a group, reply to the question message (or @mention the bot); in a direct chat a message that addresses the bot is enough when one question is open. The kernel reads the reply and turns it into the same structured answer a card click would be, and then the agent does not also reply to it (the plugin asks the kernel before it starts a turn, waiting at most 1.5 s); a message that does not answer stays an ordinary message. The plugin has no card code of its own: it reports the id of the message it sent and tells the kernel about every inbound message with the message it quotes (`replyToMessageId`) and whether it addresses the bot (`addressedToBot`). Where the kernel reads every message of a group for a facilitation, the plugin also reports unaddressed group messages and starts no turn of its own for addressed ones.
 
 The plugin registers a targeted and a conversation send provider for this. They declare nothing special: messages go out as `system` text, and the plugin never sends as another agent's own identity (one number).
 
@@ -67,7 +67,7 @@ Groups are ignored by default (**Ignore groups** on). With it off:
 
 ## Install
 
-1. Install from the [plugin hub](https://hub.omadia.ai) in the omadia admin UI (Store, Upload), or drop the built ZIP in directly.
+1. Install from the [plugin hub](https://hub.idaria.ai) in the idaria admin UI (Store, Upload), or drop the built ZIP in directly.
 2. There is no API key. Fill the setup fields below, then start the plugin.
 3. On first start, scan the QR code with WhatsApp on the phone (Linked Devices) to pair.
 
@@ -89,7 +89,7 @@ npm run build   # bundles dist/plugin.js and the upload ZIP
 npm test        # node:test suites (speaker, plain text, decorations, groups)
 ```
 
-`@omadia/channel-sdk` and `@omadia/plugin-api` are provided by the omadia host at runtime. To typecheck and test, build them in a local omadia checkout and point the tests at it: `OMADIA_CHANNEL_SDK_DIST` and `OMADIA_PLUGIN_API_DIST` (defaults: `../middleware/packages/harness-channel-sdk/dist/index.js` and `../middleware/packages/plugin-api/dist/index.js`). See [byte5ai/omadia](https://github.com/byte5ai/omadia) for the layout.
+`@idaria/channel-sdk` and `@idaria/plugin-api` are provided by the idaria host at runtime. To typecheck and test, build them in a local idaria checkout and point the tests at it: `IDARIA_CHANNEL_SDK_DIST` and `IDARIA_PLUGIN_API_DIST` (defaults: `../middleware/packages/harness-channel-sdk/dist/index.js` and `../middleware/packages/plugin-api/dist/index.js`). See [byte5ai/idaria](https://github.com/byte5ai/idaria) for the layout.
 
 ## License
 

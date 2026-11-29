@@ -13,8 +13,8 @@ import makeWASocket, {
 import type { Boom } from '@hapi/boom';
 import QRCode from 'qrcode';
 
-import type { IncomingTurn } from '@omadia/channel-sdk';
-import type { MemoryAccessor } from '@omadia/plugin-api';
+import type { IncomingTurn } from '@idaria/channel-sdk';
+import type { MemoryAccessor } from '@idaria/plugin-api';
 
 import { useMemoryAuthState } from './authState.js';
 import type { MessageAddressing } from './conversationMessages.js';
@@ -242,7 +242,7 @@ export class WhatsAppConnection {
         // Team etiquette (spec 2042 §5.8): in a group the bot answers only when
         // it is addressed — @mention, reply to one of its messages, or the
         // `/agent` command — never on every message. The own @mention token is
-        // removed so "@Omadia /agent Mira" reaches the kernel as `/agent Mira`.
+        // removed so "@idaria /agent Mira" reaches the kernel as `/agent Mira`.
         // An unaddressed group message is no turn, but the kernel may want it
         // (a facilitation reads every message), so it is reported after the
         // allowlist below.

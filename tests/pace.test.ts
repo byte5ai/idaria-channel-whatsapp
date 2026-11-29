@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { InMemoryPendingInteractiveStore, InMemorySpeakerHistoryStore, paceAckText, type IncomingTurn, type SemanticAnswer } from '@omadia/channel-sdk';
+import { InMemoryPendingInteractiveStore, InMemorySpeakerHistoryStore, paceAckText, type IncomingTurn, type SemanticAnswer } from '@idaria/channel-sdk';
 
 import { createAnswerEmitter } from '../src/emit.js';
 import { TURN_FAILED_TEXT, WHATSAPP_PACE_PROFILE, createTurnHandler } from '../src/turnHandler.js';

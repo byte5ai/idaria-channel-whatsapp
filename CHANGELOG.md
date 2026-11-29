@@ -1,8 +1,20 @@
 # Changelog
 
+## 0.5.0
+
+<!-- rebrand-keep:start -->
+### Product rename omadia -> idaria
+
+- The plugin id is now `@idaria/channel-whatsapp` (was `@omadia/channel-whatsapp`). Hard cut, no alias for the old id.
+- Peer/dev dependencies moved from `@omadia/{plugin-api,channel-sdk}` to `@idaria/*`; `tsconfig` paths, test bundle externals and the hub URL (`https://hub.idaria.ai`) follow.
+- The default of the setup field `device_name` is now `idaria` (was `Omadia`). Already paired devices keep the old linked-device label on the phone until re-paired.
+- The Baileys auth state lives in the plugin memory subtree `agent:@omadia/channel-whatsapp:*` (`/memories/agents/@omadia/channel-whatsapp/wa/…`), now `@idaria/channel-whatsapp`. The instance migration must move it, otherwise a new QR pairing is needed.
+<!-- rebrand-keep:end -->
+- Unchanged: behaviour, setup fields, routes and webhook paths.
+
 ## 0.4.0
 
-Reminders, triggers and routines on WhatsApp (byte5ai/omadia#1086, spec 2042 §5.12).
+Reminders, triggers and routines on WhatsApp (byte5ai/idaria#1086, spec 2042 §5.12).
 
 - **Every turn opens the kernel's routines scope** (`routinesIntegration.beginRoutineTurn`) around `agent.chat`, on every bound turn (a rejected turn opens none: nobody answers, so nothing may be set), with the WhatsApp user id the agent sees, `channel: 'whatsapp'` and the delivery ref `{ kind: 'channel', channelId, conversationId: <chat jid> }`. Only then does the kernel offer `manage_routine` and the trigger tools here. `conductorBinding: false` for every chat (as Telegram): a group, or one linked number shared by every agent, is not where the person's Conductor reminders go.
 - **Deliveries** go out through a proactive sender registered as `whatsapp` (`publishProactiveSend`), through the single emitter: an agent's message keeps its speaker (name line where needed), a kernel text speaks as `system`, `NO_REPLY` is dropped. A ref naming a bot (`asChannelKey`, the installation is one number), a non-WhatsApp id, a group while **Ignore groups** is on, or a number outside the allowlist is refused (the run fails, nothing is sent). The policy check is shared with `sendToConversation`. The sender is removed on close.
@@ -24,8 +36,8 @@ User-visible texts no longer say "Orchestrator" (spec 2042 §6 criterion 12, `do
 
 ## 0.2.0
 
-Agents as colleagues (omadia epic byte5ai/omadia#2042, issue #4). Needs a kernel
-with the speaker/decoration/roster contracts (omadia#2045, #2086, #2087); do not
+Agents as colleagues (idaria epic byte5ai/idaria#2042, issue #4). Needs a kernel
+with the speaker/decoration/roster contracts (idaria#2045, #2086, #2087); do not
 publish before that kernel is live.
 
 - **One outbound path, every message attributed.** All output goes through one
@@ -127,7 +139,7 @@ publish before that kernel is live.
 ## 0.1.9
 
 - Declare the capabilities this channel resolves through `ctx.services.get`
-  (omadia#838), retiring the `@omadia/channel-whatsapp` row in
+  (idaria#838), retiring the `@idaria/channel-whatsapp` row in
   `STANDALONE_LEGACY_SERVICE_GRANTS_2026_08_20`. `chatAgent@^1` under
-  `requires:` (provided by `@omadia/orchestrator`); `channelResolver@1`
+  `requires:` (provided by `@idaria/orchestrator`); `channelResolver@1`
   under `optional_requires:` (kernel-published, absence survivable).

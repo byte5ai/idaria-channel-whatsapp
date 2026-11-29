@@ -1,4 +1,4 @@
-import type { OutgoingAttachment } from '@omadia/channel-sdk';
+import type { OutgoingAttachment } from '@idaria/channel-sdk';
 
 /**
  * Best-effort Markdown → WhatsApp formatting. WhatsApp uses `*bold*`,

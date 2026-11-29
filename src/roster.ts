@@ -5,7 +5,7 @@ import {
   type ConversationRoster,
   type ConversationRosterProvider,
   type ConversationRosterRequest,
-} from '@omadia/channel-sdk';
+} from '@idaria/channel-sdk';
 
 import { WHATSAPP_CHANNEL_TYPE } from './emit.js';
 import type { OwnIdentity } from './groupAddressing.js';

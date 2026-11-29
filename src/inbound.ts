@@ -12,7 +12,7 @@ import {
   OutgoingFileAttachment,
   PendingUserChoice,
   TurnOrigin,
-} from '@omadia/channel-sdk';
+} from '@idaria/channel-sdk';
 
 /** `ChannelUserRef.kind` and `TurnOrigin.channelType` of WhatsApp turns. */
 const USER_KIND = 'whatsapp-phone' as const;

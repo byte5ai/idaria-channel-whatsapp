@@ -1,4 +1,4 @@
-import type { ChatAgent, PaceClock, SemanticAnswer } from '@omadia/channel-sdk';
+import type { ChatAgent, PaceClock, SemanticAnswer } from '@idaria/channel-sdk';
 
 import type { TurnRoute } from '../src/routing.js';
 import type { WAMessage } from '@whiskeysockets/baileys';

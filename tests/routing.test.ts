@@ -9,7 +9,7 @@ import {
   type IncomingTurn,
   type SemanticAnswer,
   type SystemNotice,
-} from '@omadia/channel-sdk';
+} from '@idaria/channel-sdk';
 import type { WAMessage } from '@whiskeysockets/baileys';
 
 import { createAnswerEmitter } from '../src/emit.js';
