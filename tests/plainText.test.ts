@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { InMemorySpeakerHistoryStore, type IncomingTurn, type SemanticAnswer } from '@omadia/channel-sdk';
+import { InMemorySpeakerHistoryStore, type IncomingTurn, type SemanticAnswer } from '@idaria/channel-sdk';
 
 import { createAnswerEmitter, renderWhatsAppText } from '../src/emit.js';
 import { buildIncomingTurn } from '../src/inbound.js';

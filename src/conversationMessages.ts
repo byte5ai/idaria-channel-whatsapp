@@ -1,4 +1,4 @@
-import type { ConversationMessageEvent, IncomingTurn, LogLevel } from '@omadia/channel-sdk';
+import type { ConversationMessageEvent, IncomingTurn, LogLevel } from '@idaria/channel-sdk';
 
 import { WHATSAPP_CHANNEL_TYPE } from './emit.js';
 import type { OwnIdentity } from './groupAddressing.js';

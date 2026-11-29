@@ -9,7 +9,7 @@ import {
   admitDecorations,
   decorationsFor,
   type SemanticAnswer,
-} from '@omadia/channel-sdk';
+} from '@idaria/channel-sdk';
 
 import { WHATSAPP_CHANNEL_TYPE, WHATSAPP_DECORATIONS, createAnswerEmitter, renderWhatsAppText } from '../src/emit.js';
 import { mira } from './helpers.js';

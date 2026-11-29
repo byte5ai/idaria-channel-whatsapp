@@ -3,7 +3,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 
-import { InMemorySpeakerHistoryStore, type IncomingTurn, type SemanticAnswer } from '@omadia/channel-sdk';
+import { InMemorySpeakerHistoryStore, type IncomingTurn, type SemanticAnswer } from '@idaria/channel-sdk';
 
 import {
   MissingSpeakerError,

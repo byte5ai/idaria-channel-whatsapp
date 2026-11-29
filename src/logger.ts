@@ -1,6 +1,6 @@
 import type { SocketConfig } from '@whiskeysockets/baileys';
 
-import type { LogLevel } from '@omadia/channel-sdk';
+import type { LogLevel } from '@idaria/channel-sdk';
 
 /** Sink matching `CoreApi.log` so Baileys' chatter can be funnelled into the
  *  channel-scoped logger. */

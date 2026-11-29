@@ -1,5 +1,5 @@
 /**
- * Triggers and routines on WhatsApp (spec 2042 §5.12, omadia#1086).
+ * Triggers and routines on WhatsApp (spec 2042 §5.12, idaria#1086).
  *
  * Two halves of one delivery path:
  *
@@ -15,8 +15,8 @@
  *    no longer allows (groups ignored, allowlist) is refused, never sent.
  */
 
-import { isNoReply } from '@omadia/channel-sdk';
-import type { RoutinesIntegration, RoutineTurnRunner } from '@omadia/plugin-api';
+import { isNoReply } from '@idaria/channel-sdk';
+import type { RoutinesIntegration, RoutineTurnRunner } from '@idaria/plugin-api';
 
 import { WHATSAPP_CHANNEL_TYPE, systemAnswer, type AnswerEmitter } from './emit.js';
 import { conversationTarget, type SendPolicy } from './sendProviders.js';

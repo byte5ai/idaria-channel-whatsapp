@@ -68,7 +68,7 @@ function userPart(jid: string): string {
 
 /**
  * Remove the bot's own `@mention` token from a group message so
- * "@Omadia /agent Mira" reaches the kernel as the plain text `/agent Mira`.
+ * "@idaria /agent Mira" reaches the kernel as the plain text `/agent Mira`.
  * Other mentions are left untouched.
  */
 export function stripOwnMention(text: string, own: OwnIdentity): string {

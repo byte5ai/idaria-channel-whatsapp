@@ -9,7 +9,7 @@ import {
   type PaceClock,
   type PendingInteractiveStore,
   type SemanticAnswer,
-} from '@omadia/channel-sdk';
+} from '@idaria/channel-sdk';
 
 import type { AnswerEmitter } from './emit.js';
 import { systemAnswer } from './emit.js';

@@ -1,5 +1,5 @@
 /**
- * Triggers and routines on WhatsApp (spec 2042 §5.12, omadia#1086): every turn
+ * Triggers and routines on WhatsApp (spec 2042 §5.12, idaria#1086): every turn
  * opens the kernel's routines scope with a delivery ref naming the chat, and a
  * delivery goes out to that chat through the single emitter, under the same
  * policy as every other send.
@@ -7,7 +7,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { InMemorySpeakerHistoryStore, type IncomingTurn, type SemanticAnswer } from '@omadia/channel-sdk';
+import { InMemorySpeakerHistoryStore, type IncomingTurn, type SemanticAnswer } from '@idaria/channel-sdk';
 
 import { createAnswerEmitter } from '../src/emit.js';
 import type { SendPolicy } from '../src/sendProviders.js';
@@ -15,7 +15,7 @@ import { createTurnHandler } from '../src/turnHandler.js';
 import { createWhatsAppProactiveSend, createWhatsAppRoutineTurn } from '../src/whatsappRoutines.js';
 import { boundRoute, fakeAgent, jonas, mira } from './helpers.js';
 
-const CHANNEL_ID = '@omadia/channel-whatsapp';
+const CHANNEL_ID = '@idaria/channel-whatsapp';
 const ANNA = '4917111111111@s.whatsapp.net';
 const GROUP = '120363000000000000@g.us';
 
