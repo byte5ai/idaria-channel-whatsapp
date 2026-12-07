@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Builds and tests against `@idaria/plugin-api` 1.120.0 and `@idaria/channel-sdk` 0.3.28 from npm (exact `devDependencies`, ADR 0405 in byte5ai/idaria) instead of a core checkout next to this repository; `npm ci` is the whole setup. The tsconfig `paths` to `../middleware/packages/*` and the test variables `IDARIA_CHANNEL_SDK_DIST` / `IDARIA_PLUGIN_API_DIST` are gone.
+- `npm run build` refuses to build the ZIP when the `@idaria/plugin-api` version differs from the lower bound of `compat.core`: the plugin compiles against the oldest host it promises to support.
+- The plain-text test for consultations follows channel-sdk 0.3.28 (ADR 0379 in byte5ai/idaria): a colleague's delivered contribution is no longer rendered inside the answer, only the failure line. The renderer comes from the host, so WhatsApp already behaves this way on hosts with that SDK; the README now says so.
+- No runtime change: `dist/plugin.js` is byte-identical to the previous build (the `@idaria/*` packages stay external); the packaged `package.json` differs only by the two new `devDependencies`.
+
 ## 0.5.0
 
 <!-- rebrand-keep:start -->

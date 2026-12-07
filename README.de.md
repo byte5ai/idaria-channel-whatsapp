@@ -45,7 +45,7 @@ Antwortet dir hier kein Agent (er ist abgeschaltet, gelöscht oder steht dir nic
 
 Du bist in jedem Chat dieselbe Person: Auswahl und Verfügbarkeitsregeln des Betreibers hängen an einer Identität, `user:whatsapp-phone:<Nummer>@s.whatsapp.net`. WhatsApp zeigt eine Person zunehmend nur noch über eine Datenschutz-ID (`@lid`); verrät es auch die Telefonnummer, gilt die Nummer, sodass ein Direktchat und jede Gruppe dieselbe Identität teilen. Zeigt WhatsApp nur die Datenschutz-ID, ist diese ID die Identität (und deine Auswahl gilt nicht in einem Chat, in dem deine Nummer sichtbar ist).
 
-Wer spricht: Bei einem Agenten in einer Unterhaltung gibt es keine Namenszeile. Sprechen mehrere Agenten in einer Unterhaltung, oder ist es die erste Antwort nach einem Wechsel, beginnt die Antwort mit einer schlichten Namenszeile (`Mira: ...`). Der Beitrag einer Kollegin zu einer Antwort steht als einfache Zuordnung im Text (`Jonas: ...`), und Nachrichten des Systems selbst (zum Beispiel „dieser Agent steht dir nicht zur Verfügung“) sind Klartext ohne Agentennamen.
+Wer spricht: Bei einem Agenten in einer Unterhaltung gibt es keine Namenszeile. Sprechen mehrere Agenten in einer Unterhaltung, oder ist es die erste Antwort nach einem Wechsel, beginnt die Antwort mit einer schlichten Namenszeile (`Mira: ...`). Die Worte einer Kollegin stehen nie in der Antwort eines anderen Agenten ([ADR 0379](https://github.com/byte5ai/idaria/blob/main/docs/adr/0379-a-consulted-agent-answers-as-itself-or-is-not-consulted.md)); nur eine kurze Zeile sagt, wenn eine Kollegin nicht antworten konnte. Nachrichten des Systems selbst (zum Beispiel „dieser Agent steht dir nicht zur Verfügung“) sind Klartext ohne Agentennamen.
 
 ## Umfragen und Fragen
 
@@ -84,12 +84,13 @@ Weise der Agent-Runtime zuerst ein Modell zu, sonst hat der Chat-Agent kein Mode
 ## Aus dem Quellcode bauen
 
 ```bash
-npm install
-npm run build   # bündelt dist/plugin.js und das Upload-ZIP
+npm ci
+npm run typecheck
 npm test        # node:test-Suiten (Sprecher, Klartext, Dekorationen, Gruppen)
+npm run build   # bündelt dist/plugin.js und das Upload-ZIP
 ```
 
-`@idaria/channel-sdk` und `@idaria/plugin-api` stellt der idaria-Host zur Laufzeit bereit. Zum Typprüfen und Testen baust du sie in einem lokalen idaria-Checkout und zeigst die Tests darauf: `IDARIA_CHANNEL_SDK_DIST` und `IDARIA_PLUGIN_API_DIST` (Standard: `../middleware/packages/harness-channel-sdk/dist/index.js` und `../middleware/packages/plugin-api/dist/index.js`). Aufbau siehe [byte5ai/idaria](https://github.com/byte5ai/idaria).
+`@idaria/channel-sdk` und `@idaria/plugin-api` sind Peer-Abhängigkeiten, die der idaria-Host zur Laufzeit bereitstellt. Zum Bauen und Testen kommen sie aus npm als exakte `devDependencies` ([ADR 0405](https://github.com/byte5ai/idaria/blob/main/docs/adr/0405-sdk-packages-are-published-to-npm-plugins-run-against-the-hosts-copy.md)), deshalb ist `npm ci` das ganze Setup; ein idaria-Checkout ist nicht nötig. Die Version von `@idaria/plugin-api` muss der Untergrenze von `compat.core` in `manifest.yaml` entsprechen: Das Plugin wird gegen den ältesten Host gebaut, den es zu unterstützen verspricht. `npm run build` baut kein ZIP, wenn beide abweichen. Wer eine neuere Host-API nutzen will, hebt beide zusammen an.
 
 ## Lizenz
 
