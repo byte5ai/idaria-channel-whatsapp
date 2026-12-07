@@ -45,7 +45,7 @@ If no agent answers you here (the agent is switched off, was deleted, or is not 
 
 You are one person in every chat: your selection and the operator's availability rules are keyed by one identity, `user:whatsapp-phone:<number>@s.whatsapp.net`. WhatsApp increasingly shows a person only by a privacy ID (`@lid`); when it also reveals the phone number, the number is used, so a direct chat and any group share one identity. If WhatsApp shows only the privacy ID, that ID is the identity (and your selection does not carry over to a chat where your number is visible).
 
-Who is speaking: with one agent in a conversation there is no name line. Where several agents speak in one conversation, or on the first answer after the speaker changed, the answer starts with a plain name line (`Mira: ...`). A colleague's contribution to an answer appears as plain attribution (`Jonas: ...`), and messages from the system itself (for example "this agent is not available to you") are plain text without an agent name.
+Who is speaking: with one agent in a conversation there is no name line. Where several agents speak in one conversation, or on the first answer after the speaker changed, the answer starts with a plain name line (`Mira: ...`). A colleague's words never appear inside another agent's answer ([ADR 0379](https://github.com/byte5ai/idaria/blob/main/docs/adr/0379-a-consulted-agent-answers-as-itself-or-is-not-consulted.md)); only a short line says when a colleague could not answer. Messages from the system itself (for example "this agent is not available to you") are plain text without an agent name.
 
 ## Polls and questions
 
@@ -84,12 +84,13 @@ Assign a model to the agent runtime first, otherwise the chat agent has no model
 ## Build from source
 
 ```bash
-npm install
-npm run build   # bundles dist/plugin.js and the upload ZIP
+npm ci
+npm run typecheck
 npm test        # node:test suites (speaker, plain text, decorations, groups)
+npm run build   # bundles dist/plugin.js and the upload ZIP
 ```
 
-`@idaria/channel-sdk` and `@idaria/plugin-api` are provided by the idaria host at runtime. To typecheck and test, build them in a local idaria checkout and point the tests at it: `IDARIA_CHANNEL_SDK_DIST` and `IDARIA_PLUGIN_API_DIST` (defaults: `../middleware/packages/harness-channel-sdk/dist/index.js` and `../middleware/packages/plugin-api/dist/index.js`). See [byte5ai/idaria](https://github.com/byte5ai/idaria) for the layout.
+`@idaria/channel-sdk` and `@idaria/plugin-api` are peer dependencies, provided by the idaria host at runtime. For building and testing they come from npm as exact `devDependencies` ([ADR 0405](https://github.com/byte5ai/idaria/blob/main/docs/adr/0405-sdk-packages-are-published-to-npm-plugins-run-against-the-hosts-copy.md)), so `npm ci` is the whole setup; no idaria checkout is needed. The `@idaria/plugin-api` version must equal the lower bound of `compat.core` in `manifest.yaml`: the plugin compiles against the oldest host it promises to support. `npm run build` refuses to build the ZIP when the two differ. To use a newer host API, raise both together.
 
 ## License
 

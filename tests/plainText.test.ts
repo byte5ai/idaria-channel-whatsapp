@@ -45,7 +45,9 @@ describe('speaker name line (INV-4)', () => {
 });
 
 describe('criteria 29/30: plain text and channel parity', () => {
-  it('a consultation shows the contribution attributed in plain text, failed ones too', () => {
+  // ADR 0379 (byte5ai/idaria, channel-sdk 0.3.28): a colleague's words are never part of
+  // another agent's message; only the harness's line that it could not answer is shown.
+  it('a consultation never puts a colleague\'s words in the answer, only the failure line', () => {
     const text = render({
       text: 'Ich habe Jonas gefragt.',
       speaker: mira,
@@ -54,7 +56,7 @@ describe('criteria 29/30: plain text and channel parity', () => {
         { id: 'c2', speaker: jonas, text: 'Jonas konnte nicht antworten.', status: 'failed' },
       ],
     });
-    assert.equal(text, 'Ich habe Jonas gefragt.\n\nJonas: Das Budget reicht.\n\nJonas: Jonas konnte nicht antworten.');
+    assert.equal(text, 'Ich habe Jonas gefragt.\n\nJonas konnte nicht antworten.');
   });
 
   it('a system notice is its own text, under no agent name, even in a multi-agent conversation', () => {
