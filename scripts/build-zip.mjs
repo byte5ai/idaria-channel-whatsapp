@@ -46,28 +46,15 @@ const manifestText = readFileSync(join(pkgRoot, 'manifest.yaml'), 'utf8');
 // --- SDK version = compat.core floor (ADR 0405) ----------------------------
 const sdkVersion = pkg.devDependencies?.['@idaria/plugin-api'];
 if (!/^\d+\.\d+\.\d+$/.test(sdkVersion ?? '')) throw new Error(`package.json: devDependencies["@idaria/plugin-api"] must be an exact x.y.z version, got ${JSON.stringify(sdkVersion)}`);
-const coreRange = manifestText.match(/^compat:\s*\n(?:[ \t]+.*\n)*?[ \t]+core:\s*["']?([^"'\n]+)/m)?.[1];
+const coreRange = manifestText.match(/^compat:[ \t]*(?:#[^\r\n]*)?\r?\n(?:[ \t]*(?:#[^\r\n]*)?\r?\n|[ \t]+[^\r\n]*\r?\n)*?[ \t]+core:[ \t]*["']?([^"'\r\n]+)/m)?.[1];
+if (coreRange === undefined) throw new Error('manifest.yaml: compat.core not found (expected a `core:` line inside the top-level `compat:` block)');
 const floor = coreRange?.match(/^>=\s*(\d+)\.(\d+)(?:\.(\d+))?(?:\s|$)/);
 if (!floor) throw new Error(`manifest.yaml: compat.core must start with ">=x.y.z", got ${JSON.stringify(coreRange)}`);
 const floorVersion = `${floor[1]}.${floor[2]}.${floor[3] ?? '0'}`;
-// Transition (owner decision 2026-12-07): npm carries plugin-api only from
-// 1.120.0, so a floor below that cannot be matched yet. Then a difference only
-// warns; once the floor is a version npm has, the two must be equal.
-const FIRST_NPM_PLUGIN_API = '1.120.0';
-const cmpSemver = (a, b) => {
-  const x = a.split('.').map(Number);
-  const y = b.split('.').map(Number);
-  for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] - y[i];
-  return 0;
-};
 if (floorVersion !== sdkVersion) {
-  const message =
-    `the build uses @idaria/plugin-api ${sdkVersion}, but compat.core promises hosts from ${floorVersion} ` +
-    '(ADR 0405 §8: make them equal; raise both to use a newer API)';
-  if (cmpSemver(floorVersion, FIRST_NPM_PLUGIN_API) >= 0) throw new Error(`SDK drift: ${message}`);
-  console.warn(
-    `warning: ${message}. The floor is below ${FIRST_NPM_PLUGIN_API}, the first version on npm, ` +
-      'so this stays a warning until the floor is raised.',
+  throw new Error(
+    `SDK drift: the build uses @idaria/plugin-api ${sdkVersion}, but compat.core promises hosts from ${floorVersion}. ` +
+      'Make them equal (ADR 0405 §8): raise both to use a newer API.',
   );
 }
 
