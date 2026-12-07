@@ -90,7 +90,7 @@ npm test        # node:test suites (speaker, plain text, decorations, groups)
 npm run build   # bundles dist/plugin.js and the upload ZIP
 ```
 
-`@idaria/channel-sdk` and `@idaria/plugin-api` are peer dependencies, provided by the idaria host at runtime. For building and testing they come from npm as exact `devDependencies` ([ADR 0405](https://github.com/byte5ai/idaria/blob/main/docs/adr/0405-sdk-packages-are-published-to-npm-plugins-run-against-the-hosts-copy.md)), so `npm ci` is the whole setup; no idaria checkout is needed. The `@idaria/plugin-api` version must equal the lower bound of `compat.core` in `manifest.yaml`: the plugin compiles against the oldest host it promises to support. `npm run build` refuses to build the ZIP when the two differ. To use a newer host API, raise both together.
+`@idaria/channel-sdk` and `@idaria/plugin-api` are peer dependencies, provided by the idaria host at runtime. For building and testing they come from npm as exact `devDependencies` ([ADR 0405](https://github.com/byte5ai/idaria/blob/main/docs/adr/0405-sdk-packages-are-published-to-npm-plugins-run-against-the-hosts-copy.md)), so `npm ci` is the whole setup; no idaria checkout is needed. The `@idaria/plugin-api` version must equal the lower bound of `compat.core` in `manifest.yaml`: the plugin compiles against the oldest host it promises to support. To use a newer host API, raise both together. `npm run build` checks this: npm carries `@idaria/plugin-api` only from 1.120.0, so while the floor is lower (here 1.87.0) a difference only prints a warning; once the floor is 1.120.0 or higher, the build refuses a difference.
 
 ## License
 
