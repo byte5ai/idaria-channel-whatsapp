@@ -1,7 +1,9 @@
 # Changelog
 
-## Unreleased
+## 0.5.1
 
+- Failure texts the channel hands to the kernel and to its admin page (send outcomes, roster status, connection state, logout) are now fixed English sentences with a code; WhatsApp's own error text goes to the server log under the same code (idaria ADR 0406).
+- A roster that is not complete also carries `statusCode` (builds against `@idaria/channel-sdk` 0.3.29; no new `compat.core` floor, an older kernel ignores the field).
 - Builds and tests against `@idaria/plugin-api` 1.120.0 and `@idaria/channel-sdk` 0.3.28 from npm (exact `devDependencies`, ADR 0405 in byte5ai/idaria) instead of a core checkout next to this repository; `npm ci` is the whole setup. The tsconfig `paths` to `../middleware/packages/*` and the test variables `IDARIA_CHANNEL_SDK_DIST` / `IDARIA_PLUGIN_API_DIST` are gone.
 - **`compat.core` is `>=1.120.0 <2.0`** (was `>=1.87.0`): its lower bound equals the `@idaria/plugin-api` devDependency, and `npm run build` refuses to build the ZIP when they differ, so the plugin compiles against the oldest host it promises to support. 1.120.0 is the first plugin-api version on npm. The next released version therefore installs only on kernels from v0.271.1; installed versions keep running. Publish it only after the instances it serves run v0.271.1 or later (idaria.byte5.net runs v0.267 as of 2026-12-07).
 - The plain-text test for consultations follows channel-sdk 0.3.28 (ADR 0379 in byte5ai/idaria): a colleague's delivered contribution is no longer rendered inside the answer, only the failure line. The renderer comes from the host, so WhatsApp already behaves this way on hosts with plugin-api 1.115.0 or later (channel-sdk 0.3.24, where the change arrived); the README now says so.

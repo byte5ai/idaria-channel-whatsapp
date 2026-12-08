@@ -10,6 +10,7 @@ import {
 
 import { WHATSAPP_CHANNEL_TYPE, systemAnswer, type AnswerEmitter } from './emit.js';
 import { jidToPhone } from './inbound.js';
+import { logPlatformError, platformErrorStatus, platformErrorText } from './platformErrorText.js';
 import { attachmentLines } from './renderer.js';
 
 /**
@@ -36,6 +37,8 @@ export interface SendPolicy {
 export interface WhatsAppSendProviderDeps {
   readonly emitter: Pick<AnswerEmitter, 'emit'>;
   readonly policy: SendPolicy;
+  /** The server log, for the original of a failed send. */
+  readonly log?: (line: string) => void;
 }
 
 const NO_NAMED_IDENTITY =
@@ -83,7 +86,9 @@ async function deliver(
     const messageId = await deps.emitter.emit(jid, systemAnswer(text));
     return { outcome: 'delivered', ...(messageId ? { messageId } : {}), conversationId: jid };
   } catch (err) {
-    return unreachable('channel_error', (err as Error).message);
+    // ADR-0406: WhatsApp's words go to the log, the caller gets this plugin's sentence.
+    logPlatformError('send_failed', 'send failed', err, deps.log);
+    return unreachable('channel_error', platformErrorText('send_failed', platformErrorStatus(err)));
   }
 }
 

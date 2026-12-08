@@ -1,5 +1,6 @@
 import express, { type Router } from 'express';
 
+import { logPlatformError, platformErrorText } from './platformErrorText.js';
 import type { ChannelState } from './state.js';
 
 export interface AdminRouterDeps {
@@ -56,7 +57,8 @@ export function createAdminRouter(deps: AdminRouterDeps): Router {
       await deps.onLogout();
       res.json({ ok: true });
     } catch (err) {
-      res.status(500).json({ ok: false, error: (err as Error).message });
+      logPlatformError('logout_failed', 'operator logout failed', err);
+      res.status(500).json({ ok: false, error: platformErrorText('logout_failed') });
     }
   });
 
