@@ -166,6 +166,7 @@ export async function activate(ctx: PluginContext, core: CoreApi): Promise<Chann
       state,
       smokeMode: ctx.smokeMode,
       onLogout: () => conn.logout(),
+      log: (line) => core.log('warn', line),
     }),
   );
 

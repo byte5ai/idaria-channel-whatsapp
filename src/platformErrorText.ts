@@ -26,10 +26,13 @@ export const PLATFORM_ERROR_TEXT = Object.freeze({
 
 export type PlatformErrorCode = keyof typeof PLATFORM_ERROR_TEXT;
 
-/** The HTTP status an error carries (`status` or `statusCode`), if it is a real one. */
+/**
+ * The HTTP status an error carries, if it is a real one: `output.statusCode`
+ * (the Boom errors Baileys throws), `status` or `statusCode`.
+ */
 export function platformErrorStatus(err: unknown): number | undefined {
-  const record = (err ?? {}) as { status?: unknown; statusCode?: unknown };
-  const status = typeof record.status === 'number' ? record.status : record.statusCode;
+  const record = (err ?? {}) as { status?: unknown; statusCode?: unknown; output?: { statusCode?: unknown } };
+  const status = record.output?.statusCode ?? record.status ?? record.statusCode;
   return typeof status === 'number' && Number.isInteger(status) && status >= 100 && status <= 599 ? status : undefined;
 }
 
@@ -55,7 +58,6 @@ export function describeErrorForLog(err: unknown): string {
   const platformCode = record['code'];
   if (typeof platformCode === 'string' || typeof platformCode === 'number') fields.push(`platformCode=${oneLine(String(platformCode))}`);
   fields.push(`message=${oneLine(err instanceof Error ? err.message : String(err))}`);
-  if (typeof record['platformDetail'] === 'string') fields.push(`detail=${oneLine(record['platformDetail'])}`);
   return fields.join(' ');
 }
 

@@ -8,7 +8,13 @@ import { describe, it } from 'node:test';
 import express from 'express';
 
 import { createAdminRouter } from '../src/adminRouter.js';
-import { describeErrorForLog, PLATFORM_ERROR_TEXT, platformErrorText, type PlatformErrorCode } from '../src/platformErrorText.js';
+import {
+  describeErrorForLog,
+  PLATFORM_ERROR_TEXT,
+  platformErrorStatus,
+  platformErrorText,
+  type PlatformErrorCode,
+} from '../src/platformErrorText.js';
 import { createWhatsAppRosterProvider } from '../src/roster.js';
 import { createWhatsAppSendProviders } from '../src/sendProviders.js';
 import { createChannelState } from '../src/state.js';
@@ -37,6 +43,12 @@ describe('failure text (ADR 0406)', () => {
   it('the log line names the allow-listed fields only', () => {
     const line = describeErrorForLog(Object.assign(new Error('boom'), { requestBody: 'BODY-SECRET' }));
     assert.equal(line, 'name=Error message=boom');
+  });
+
+  it('reads the status of a Boom error, as Baileys throws them', () => {
+    const boom = Object.assign(new Error(MARKER), { isBoom: true, output: { statusCode: 403 } });
+    assert.equal(platformErrorStatus(boom), 403);
+    assert.match(describeErrorForLog(boom), /status=403 /);
   });
 
   it('a failed send answers with the fixed sentence; the log holds the original', async () => {
@@ -86,15 +98,24 @@ describe('failure text (ADR 0406)', () => {
     }
   });
 
-  it('a failing logout answers the admin page with the fixed sentence', async (t) => {
-    t.mock.method(console, 'warn', () => undefined);
+  it('a failing logout answers the admin page with the fixed sentence and logs the original', async (t) => {
+    const logs: string[] = [];
     const app = express();
-    app.use(createAdminRouter({ uiAssetsPath: '.', state: createChannelState(), smokeMode: false, onLogout: fail }));
+    app.use(
+      createAdminRouter({
+        uiAssetsPath: '.',
+        state: createChannelState(),
+        smokeMode: false,
+        onLogout: fail,
+        log: (line) => void logs.push(line),
+      }),
+    );
     const server = app.listen(0);
     await once(server, 'listening');
     t.after(() => void server.close());
     const res = await fetch(`http://127.0.0.1:${String((server.address() as AddressInfo).port)}/api/logout`, { method: 'POST' });
     assert.equal(res.status, 500);
     assert.deepEqual(await res.json(), { ok: false, error: platformErrorText('logout_failed') });
+    assert.match(logs.join('\n'), /logout_failed .*MARKER/);
   });
 });
