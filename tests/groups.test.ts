@@ -108,7 +108,8 @@ describe('conversation roster (audience floor)', () => {
     const failing = source({ groupMetadata: async () => { throw new Error('forbidden'); } });
     const r1 = await createWhatsAppRosterProvider(failing.src).getRoster(GROUP);
     assert.equal(r1?.status, 'unknown');
-    assert.match(r1?.statusDetail ?? '', /forbidden/);
+    assert.equal(r1?.statusCode, 'member_list_failed');
+    assert.doesNotMatch(r1?.statusDetail ?? '', /forbidden/);
     const down = source({ isConnected: () => false });
     const r2 = await createWhatsAppRosterProvider(down.src).getRoster(GROUP);
     assert.equal(r2?.status, 'unknown');

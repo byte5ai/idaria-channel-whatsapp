@@ -9,6 +9,7 @@ import {
 
 import { WHATSAPP_CHANNEL_TYPE } from './emit.js';
 import type { OwnIdentity } from './groupAddressing.js';
+import { logPlatformError, platformErrorStatus, platformErrorText } from './platformErrorText.js';
 
 /** Group membership changes rarely mid-conversation; a short cache keeps a chatty group cheap. */
 export const ROSTER_CACHE_TTL_MS = 30_000;
@@ -18,6 +19,8 @@ export interface RosterSource {
   isConnected(): boolean;
   ownIdentity(): OwnIdentity;
   groupMetadata(groupJid: string): Promise<GroupMetadata>;
+  /** The server log, for the original of a failed read. */
+  log?(line: string): void;
 }
 
 const PARTICIPANT_KIND = 'whatsapp-phone' as const;
@@ -59,6 +62,7 @@ export function rosterFromGroupMetadata(
       participants: [],
       partial: true,
       status: 'unknown',
+      statusCode: 'no_members',
       statusDetail: 'WhatsApp returned no group members',
     };
   }
@@ -70,19 +74,27 @@ export function rosterFromGroupMetadata(
         participants,
         partial: true,
         status: 'partial',
+        statusCode: 'member_list_incomplete',
         statusDetail: `WhatsApp listed ${String(listed.length)} of ${String(meta.size)} members`,
       }
     : { ...base, participants, partial: false, status: 'complete' };
 }
 
-function unknownRoster(conversationType: 'group' | 'direct', readAt: Date, detail: string): ConversationRoster {
+/** `statusCode` and `statusDetail` are plugin-written, never WhatsApp's words (ADR-0406). */
+function unknownRoster(
+  conversationType: 'group' | 'direct',
+  readAt: Date,
+  statusCode: string,
+  statusDetail: string,
+): ConversationRoster {
   return {
     conversationType,
     participants: [],
     partial: true,
     status: 'unknown',
     readAt: readAt.toISOString(),
-    statusDetail: detail,
+    statusCode,
+    statusDetail,
   };
 }
 
@@ -125,14 +137,16 @@ export function createWhatsAppRosterProvider(
         return cached.roster;
       }
       if (!source.isConnected()) {
-        return unknownRoster('group', readAt, 'WhatsApp is not connected');
+        return unknownRoster('group', readAt, 'not_connected', 'WhatsApp is not connected');
       }
       try {
         const roster = rosterFromGroupMetadata(await source.groupMetadata(conversationId), own, readAt);
         if (roster.status === 'complete') cache.set(conversationId, { roster, at: readAt.getTime() });
         return roster;
       } catch (err) {
-        return unknownRoster('group', readAt, `group members could not be read: ${(err as Error).message}`);
+        logPlatformError('member_list_failed', 'roster read failed', err, source.log);
+        const detail = platformErrorText('member_list_failed', platformErrorStatus(err));
+        return unknownRoster('group', readAt, 'member_list_failed', detail);
       }
     },
   };

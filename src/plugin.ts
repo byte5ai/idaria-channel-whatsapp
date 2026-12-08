@@ -105,7 +105,11 @@ export async function activate(ctx: PluginContext, core: CoreApi): Promise<Chann
     log: (level, message, context) => core.log(level, message, context),
   });
   // Feature-detect: kernels without the send seams simply never get providers.
-  const sendProviders = createWhatsAppSendProviders({ emitter, policy: { ignoreGroups, allowlist } });
+  const sendProviders = createWhatsAppSendProviders({
+    emitter,
+    policy: { ignoreGroups, allowlist },
+    log: (line) => core.log('warn', line),
+  });
   if (typeof core.registerTargetedSendProvider === 'function') {
     core.registerTargetedSendProvider(channelId, sendProviders.targeted);
   }
@@ -117,6 +121,7 @@ export async function activate(ctx: PluginContext, core: CoreApi): Promise<Chann
     isConnected: () => conn.isConnected(),
     ownIdentity: () => conn.ownIdentity(),
     groupMetadata: (groupJid) => conn.groupMetadata(groupJid),
+    log: (line) => core.log('warn', line),
   });
   // Feature-detect: kernels that predate the roster seam simply never get a
   // provider and keep treating every conversation as direct.
@@ -161,6 +166,7 @@ export async function activate(ctx: PluginContext, core: CoreApi): Promise<Chann
       state,
       smokeMode: ctx.smokeMode,
       onLogout: () => conn.logout(),
+      log: (line) => core.log('warn', line),
     }),
   );
 

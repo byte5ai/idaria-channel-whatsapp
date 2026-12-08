@@ -21,6 +21,7 @@ import type { MessageAddressing } from './conversationMessages.js';
 import { groupAddressing, stripOwnMention, type OwnIdentity } from './groupAddressing.js';
 import { buildIncomingTurn, extractText, phoneCandidates } from './inbound.js';
 import { makeBaileysLogger, type BaileysLogger, type LogSink } from './logger.js';
+import { logPlatformError, platformErrorStatus, platformErrorText } from './platformErrorText.js';
 import { patchState, type ChannelState } from './state.js';
 import type { TurnRefusal } from './turnHandler.js';
 
@@ -129,8 +130,8 @@ export class WhatsAppConnection {
       sock.ev.on('messages.upsert', (u) => void this.onMessagesUpsert(u));
       sock.ev.on('group-participants.update', (u) => this.deps.onGroupMembershipChanged?.(u.id));
     } catch (err) {
-      this.deps.log('error', 'failed to open WhatsApp socket', { error: (err as Error).message });
-      patchState(this.deps.state, { status: 'error', lastError: (err as Error).message });
+      logPlatformError('socket_failed', 'failed to open WhatsApp socket', err, (line) => this.deps.log('error', line));
+      patchState(this.deps.state, { status: 'error', lastError: platformErrorText('socket_failed', platformErrorStatus(err)) });
       this.scheduleReconnect();
     }
   }
