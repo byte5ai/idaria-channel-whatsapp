@@ -91,7 +91,7 @@ describe('send providers: what WhatsApp declares and does', () => {
     assert.equal(jidForTarget({ principalId: 'user:telegram-chat:12' }), undefined);
   });
 
-  it('honours the operator\'s allowlist for outbound messages; a LID never passes a set allowlist', async () => {
+  it('honours the administrator\'s allowlist for outbound messages; a LID never passes a set allowlist', async () => {
     const { targeted, conversation, sent } = setup({ policy: { allowlist: new Set(['4917111111111']) } });
     assert.equal((await targeted.sendToUser({ principalId: `user:whatsapp-phone:${ANNA}` }, { text: 'ok' })).outcome, 'delivered');
     const other = await targeted.sendToUser({ principalId: 'user:whatsapp-phone:4917999999999@s.whatsapp.net' }, { text: 'no' });
@@ -101,7 +101,7 @@ describe('send providers: what WhatsApp declares and does', () => {
     assert.equal(sent.length, 1);
   });
 
-  it('stays out of groups when the operator ignores groups', async () => {
+  it('stays out of groups when the administrator ignores groups', async () => {
     const { conversation, sent } = setup({ policy: { ignoreGroups: true } });
     const outcome = await conversation.sendToConversation(GROUP, { text: 'x' });
     assert.equal(outcome.outcome === 'unreachable' && outcome.code, 'not_permitted');

@@ -16,8 +16,8 @@ export const WHATSAPP_CHANNEL_TYPE = 'whatsapp';
  * Every decoration this channel may put above or below an answer (spec 2042
  * §5.14, decoration registry #2086). A plain-text channel renders exactly one:
  * the AI disclosure line, which is already part of `answer.text` according to
- * the operator's frequency setting (#2087). The 👀 receipt reaction, follow-up
- * lists, disclaimers, verifier badges and consulted footers are not declared,
+ * the administrator's frequency setting (#2087). The 👀 receipt reaction, follow-up
+ * lists, disclaimers, fact-check badges and consulted footers are not declared,
  * so they are not rendered. Pace is shown by the typing indicator, which is
  * presence, not a message element.
  */

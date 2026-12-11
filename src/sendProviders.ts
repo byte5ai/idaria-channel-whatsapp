@@ -28,7 +28,7 @@ import { attachmentLines } from './renderer.js';
 export const WHATSAPP_SEND_CAPABILITIES: SendProviderCapabilities = Object.freeze({});
 
 export interface SendPolicy {
-  /** Groups are not posted into when the operator keeps the bot out of them. */
+  /** Groups are not posted into when the administrator keeps the bot out of them. */
   readonly ignoreGroups: boolean;
   /** Digits-only phone numbers the bot may message (empty = no restriction). */
   readonly allowlist: ReadonlySet<string>;
@@ -92,23 +92,23 @@ async function deliver(
   }
 }
 
-/** A person may be messaged when the operator's allowlist is empty or names their number; a LID shows no number, so it never passes a set allowlist. */
+/** A person may be messaged when the administrator's allowlist is empty or names their number; a LID shows no number, so it never passes a set allowlist. */
 function isAllowedRecipient(jid: string, policy: SendPolicy): boolean {
   if (policy.allowlist.size === 0) return true;
   return jid.endsWith('@s.whatsapp.net') && policy.allowlist.has(jidToPhone(jid));
 }
 
-/** Why a conversation may not be posted to under the operator's policy. */
+/** Why a chat may not be posted to under the administrator's policy. */
 export interface ConversationRefusal {
   readonly code: 'no_binding' | 'not_permitted';
   readonly message: string;
 }
 
 /**
- * The JID a conversation send goes to, or why it may not go out: not a WhatsApp
- * chat, a group while the operator keeps the bot out of groups, or a person the
+ * The JID a chat send goes to, or why it may not go out: not a WhatsApp
+ * chat, a group while the administrator keeps the bot out of groups, or a person the
  * allowlist does not name. Shared by `sendToConversation` and the routines'
- * proactive send, so both refuse the same conversations.
+ * proactive send, so both refuse the same chats.
  */
 export function conversationTarget(
   conversationId: string,
@@ -116,13 +116,13 @@ export function conversationTarget(
 ): { readonly jid: string } | { readonly refusal: ConversationRefusal } {
   const jid = conversationId.trim().toLowerCase();
   if (!isGroupJid(jid) && !isUserJid(jid)) {
-    return { refusal: { code: 'no_binding', message: `'${conversationId}' is not a WhatsApp conversation id` } };
+    return { refusal: { code: 'no_binding', message: `'${conversationId}' is not a WhatsApp chat id` } };
   }
   if (isGroupJid(jid) && policy.ignoreGroups) {
-    return { refusal: { code: 'not_permitted', message: 'the operator keeps this bot out of groups (ignore_groups)' } };
+    return { refusal: { code: 'not_permitted', message: 'the administrator keeps this bot out of groups (ignore_groups)' } };
   }
   if (!isGroupJid(jid) && !isAllowedRecipient(jid, policy)) {
-    return { refusal: { code: 'not_permitted', message: 'the operator\'s allowlist does not include this number' } };
+    return { refusal: { code: 'not_permitted', message: 'the administrator\'s allowlist does not include this number' } };
   }
   return { jid };
 }
@@ -146,7 +146,7 @@ export function createWhatsAppSendProviders(deps: WhatsAppSendProviderDeps): {
           );
         }
         if (!isAllowedRecipient(jid, deps.policy)) {
-          return unreachable('not_permitted', 'the operator\'s allowlist does not include this number');
+          return unreachable('not_permitted', 'the administrator\'s allowlist does not include this number');
         }
         return deliver(deps, jid, message);
       },

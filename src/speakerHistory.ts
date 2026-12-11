@@ -16,7 +16,7 @@ interface StoredEntry {
 }
 
 /**
- * Remembers which agents spoke in which WhatsApp conversation, so the plain
+ * Remembers which agents spoke in which WhatsApp chat, so the plain
  * name line (INV-4) is decided the same way after a restart. `get`/`record`
  * stay synchronous (the SDK contract); persistence is a debounced
  * write-through to the plugin-wide memory tree. Persistence failures only

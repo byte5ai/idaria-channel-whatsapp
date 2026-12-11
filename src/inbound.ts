@@ -18,7 +18,7 @@ import {
 const USER_KIND = 'whatsapp-phone' as const;
 const CHANNEL_TYPE = 'whatsapp';
 
-/** The session scope the plugin has always used for a WhatsApp conversation. */
+/** The session scope the plugin has always used for a WhatsApp chat. */
 export function sessionScopeOf(conversationId: string): string {
   return `${CHANNEL_TYPE}:${conversationId}`;
 }
@@ -114,7 +114,7 @@ function quotedMessageIdOf(msg: WAMessage): string | undefined {
  *
  * LID decision: the principal id is the phone-number JID whenever WhatsApp
  * reveals it (`metadata.senderPhoneJid`), so one person is one principal in a
- * direct chat and in any group, and an operator can name them by number. Only
+ * direct chat and in any group, and an administrator can name them by number. Only
  * when WhatsApp shows nothing but the LID, the LID JID is the id. Such a
  * person has a separate principal (their `/agent` selection does not carry to
  * the chat where their number is visible): the LID-to-number mapping is not
@@ -134,7 +134,7 @@ export function routePrincipalOf(turn: IncomingTurn, origin: TurnOrigin): string
 
 /**
  * Where a turn came from, stated by the channel (spec 2042 INV-1, §5.8): the
- * platform's own group-vs-direct statement, the conversation id exactly as the
+ * platform's own group-vs-direct statement, the chat id exactly as the
  * adapter addresses it, and the speaking person. The scope is the one the
  * plugin already used as `sessionScope`, so no existing memory key changes.
  */
@@ -201,7 +201,7 @@ export interface FoldedAnswer {
 }
 
 /**
- * Drain the orchestrator stream to its terminal `done` event. We don't stream
+ * Drain the agent runtime stream to its terminal `done` event. We don't stream
  * partial text to WhatsApp (no live message-edit primitive), so only the
  * final answer + sidecars matter. An `error` event is rethrown so the caller
  * can surface a friendly failure message.

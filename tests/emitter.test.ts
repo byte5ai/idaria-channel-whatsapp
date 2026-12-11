@@ -107,7 +107,7 @@ describe('criterion 5: every WhatsApp output carries a speaker (agent or system)
     assert.ok(speakers.every((s) => s !== undefined), 'no emission without a speaker');
     assert.equal(sent.length, 3);
 
-    // one refusal notice per conversation per window
+    // one refusal notice per chat per window
     await handler.refuse(turn(), 'group_roster_unavailable');
     assert.equal(sent.length, 3);
     clock += REFUSAL_NOTICE_WINDOW_MS + 1;
@@ -139,7 +139,7 @@ describe('criterion 5: every WhatsApp output carries a speaker (agent or system)
     assert.equal(sent.length, 0);
   });
 
-  it('hands the kernel the conversation context: origin with group statement, user, scope', async () => {
+  it('hands the kernel the chat context: origin with group statement, user, scope', async () => {
     const { emitter } = recordingEmitter();
     const agent = fakeAgent([{ text: 'ok', speaker: mira }]);
     const handler = createTurnHandler({ route: boundRoute(agent), emitter, log: () => {} });

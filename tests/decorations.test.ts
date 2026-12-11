@@ -49,7 +49,7 @@ describe('criterion 31: no undeclared decoration reaches the user', () => {
     assert.equal(renderWhatsAppText(answer, 'c', new InMemorySpeakerHistoryStore()), 'Der Auftrag ist angelegt.');
   });
 
-  it('the AI disclosure line (part of answer.text per the operator setting) is kept', () => {
+  it('the AI disclosure line (part of answer.text per the administrator setting) is kept', () => {
     const text = 'Erledigt.\n\nDiese Antwort stammt von einer KI.';
     assert.equal(renderWhatsAppText({ text, speaker: mira }, 'c', new InMemorySpeakerHistoryStore()), text);
   });

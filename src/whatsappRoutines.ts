@@ -11,7 +11,7 @@
  *  - The proactive send (`publishProactiveSend('whatsapp', …)`) delivers a
  *    trigger's or routine's message to that chat through the single emitter:
  *    an agent's message carries its speaker (the name line where it is
- *    needed), a kernel text speaks as `system`. A chat the operator's policy
+ *    needed), a kernel text speaks as `system`. A chat the administrator's policy
  *    no longer allows (groups ignored, allowlist) is refused, never sent.
  */
 

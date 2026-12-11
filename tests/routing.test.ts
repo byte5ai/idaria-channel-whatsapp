@@ -99,7 +99,7 @@ describe('principal: one form for every channel (spec 5.3)', () => {
     assert.equal(routePrincipalOf(turn, buildTurnOrigin(turn, undefined)), `user:whatsapp-phone:${ANNA_LID}`);
   });
 
-  it('the router hands the resolver the conversation as key and the principal as context', () => {
+  it('the router hands the resolver the chat as key and the principal as context', () => {
     const { resolve, calls } = resolverReturning({ decision: 'bound', chatAgent: fakeAgent([]), speaker: mira });
     const route = createTurnRouter({ resolve, singleAgent: () => undefined });
     const turn = direct('Hallo');
@@ -112,7 +112,7 @@ describe('principal: one form for every channel (spec 5.3)', () => {
 });
 
 describe('routing contract: bound / reject, no fallback agent', () => {
-  it('without a resolver the single orchestrator answers (minimal deployment)', () => {
+  it('without a resolver the single agent runtime answers (minimal instance)', () => {
     const agent = fakeAgent([]);
     const route = createTurnRouter({ resolve: () => undefined, singleAgent: () => agent });
     assert.equal(route(direct('x'), 'user:whatsapp-phone:x').chatAgent, agent);
@@ -190,7 +190,7 @@ describe('routing contract: bound / reject, no fallback agent', () => {
   });
 });
 
-describe('selection key and locale (S1: tightest conversation key + principal)', () => {
+describe('selection key and locale (S1: tightest chat key + principal)', () => {
   it('the key is the group JID for a group and the sender\'s chat for a direct chat', () => {
     const { resolve, calls } = resolverReturning({ decision: 'reject', notice });
     const route = createTurnRouter({ resolve, singleAgent: () => undefined });

@@ -7,7 +7,7 @@ import { messageIdOf } from './inbound.js';
 /** How a message reached the bot: the reason it counts as addressed to it. */
 export type MessageAddressing = 'direct' | 'mention' | 'reply_to_bot' | 'agent_command';
 
-/** What the kernel wants of a conversation: every human message, only what addresses the bot, or nothing. */
+/** What the kernel wants of a chat: every human message, only what addresses the bot, or nothing. */
 export type DeliveryMode = 'all' | 'addressed' | 'none';
 
 /**
@@ -105,7 +105,7 @@ export function createMessageEvents(deps: MessageEventDeps): MessageEvents {
       }
       return answer.answeredCard === true;
     } catch (err) {
-      deps.log('warn', 'could not report a conversation message; the turn starts', {
+      deps.log('warn', 'could not report a chat message; the turn starts', {
         error: (err as Error).message,
         conversationId,
       });
@@ -151,7 +151,7 @@ export function createMessageEvents(deps: MessageEventDeps): MessageEvents {
         return unreported(mode);
       } catch (err) {
         // A failed emit must never break the message that carried it.
-        deps.log('warn', 'could not emit a conversation message event', {
+        deps.log('warn', 'could not emit a chat message event', {
           error: (err as Error).message,
           conversationId: turn.conversationId,
         });
@@ -164,7 +164,7 @@ export function createMessageEvents(deps: MessageEventDeps): MessageEvents {
 /**
  * One addressed message: report it to the kernel first, then start the turn
  * unless the kernel took the message as a typed answer (`answeredCard`: no pace
- * acknowledgement, no agent reply) or reads the conversation for a facilitation
+ * acknowledgement, no agent reply) or reads the chat for a moderation
  * (`all`: the engine drives). Resolves to whether a turn was started.
  */
 export async function handleAddressed(

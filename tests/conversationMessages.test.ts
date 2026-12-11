@@ -78,7 +78,7 @@ describe('created events: what the kernel needs to read a typed reply (criterion
       const { events$, events, asked } = setup(mode);
       assert.equal((await events$.created(turn, addressing)).mode, mode);
       assert.equal(events.length, expected, `${mode}/${String(addressing)}`);
-      assert.deepEqual(asked, [[GROUP, KEY]], 'asked per conversation and identity');
+      assert.deepEqual(asked, [[GROUP, KEY]], 'asked per chat and identity');
     }
     const { events$, events } = setup('all');
     await events$.created(turn, undefined);

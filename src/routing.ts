@@ -28,7 +28,7 @@ export interface TurnRouterDeps {
  * The routing and selection key: the group JID for a group; for a direct chat
  * the phone-number JID as soon as WhatsApp reveals it (the same chat can be
  * addressed by number at one time and by privacy ID at another), else the
- * chat's own JID (LID). Send targets and the conversation id stay as WhatsApp
+ * chat's own JID (LID). Send targets and the chat id stay as WhatsApp
  * gives them; this key is also what a `channel_bindings` row must name.
  */
 export function routeKeyOf(turn: IncomingTurn): string {
@@ -48,7 +48,7 @@ export function routeLocaleOf(turn: IncomingTurn): string | undefined {
 
 /**
  * Ask the platform who answers a turn. The routing key is {@link routeKeyOf}, the
- * tightest conversation key (a group, or the direct chat), and the selection
+ * tightest chat key (a group, or the direct chat), and the selection
  * (`/agent`) hangs on it plus the sender's principal. The locale is passed only
  * when known; without it notices come in German. A resolver error is NOT
  * swallowed into a default agent; it fails the turn, and the user is told by a
