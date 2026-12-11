@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Texts use the words of the binding idaria glossary of 2026-12-08 (`docs/terminology.md` in byte5ai/idaria): administrator (was operator, Betreiber), chat (was conversation, Unterhaltung), moderation (was facilitation), agent runtime (was orchestrator), kernel, model provider (was LLM provider), secret, idaria Hub for the standard source; in German also Kanal, Agentenlaufzeit, Tool, Zuordnung, Standard-Ansprechpartner, Genehmigung and Leserkreis. This covers both READMEs, the manifest description, setup guide and comments, code comments, test names, and the English texts the channel reports or logs (send refusals such as "the administrator's allowlist does not include this number", the re-pair and logout log lines). Prose only: identifiers, manifest keys, service names, codes and JSON fields keep the code names the kernel has today, so behaviour is unchanged.
+
 ## 0.5.1
 
 - Failure texts the channel hands to the kernel and to its admin page (send outcomes, roster status, connection state, logout) are now fixed English sentences with a code; WhatsApp's own error text goes to the server log under the same code (idaria ADR 0406).

@@ -36,11 +36,11 @@ export const WHATSAPP_PACE_PROFILE: ChannelPaceProfile = Object.freeze({
   typingIntervalMs: 8_000,
 });
 
-/** One refusal notice per conversation per window, so a busy group is not answered with notices. */
+/** One refusal notice per chat per window, so a busy group is not answered with notices. */
 export const REFUSAL_NOTICE_WINDOW_MS = 10 * 60_000;
 
 export interface TurnHandlerDeps {
-  /** Who answers this turn: the platform's decision for the conversation and the sender's principal. */
+  /** Who answers this turn: the platform's decision for the chat and the sender's principal. */
   readonly route: (turn: IncomingTurn, principal: string) => TurnRoute;
   readonly emitter: AnswerEmitter;
   /** The same store the emitter records into: a typed "2" answers the question last shown (criterion 30). */

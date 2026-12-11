@@ -10,7 +10,7 @@ Ein signiertes idaria-Plugin, das WhatsApp über WhatsApp Web mit deinem Agenten
 [![Built for idaria](https://img.shields.io/badge/built%20for-idaria-2496ED.svg)](https://github.com/byte5ai/idaria)
 [![TypeScript](https://img.shields.io/badge/built%20with-TypeScript-3178C6.svg?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 
-[**Haupt-Repo**](https://github.com/byte5ai/idaria) · [**Website**](https://idaria.ai) · [**Plugin-Hub**](https://hub.idaria.ai) · [**Was es kann**](#was-es-kann) · [**Installation**](#installation)
+[**Haupt-Repo**](https://github.com/byte5ai/idaria) · [**Website**](https://idaria.ai) · [**idaria Hub**](https://hub.idaria.ai) · [**Was es kann**](#was-es-kann) · [**Installation**](#installation)
 
 🇬🇧 This guide is also available [in English](./README.md).
 
@@ -26,26 +26,26 @@ Verbindet WhatsApp über WhatsApp Web (Baileys) mit idaria. Es koppelt sich per 
 
 ## So funktioniert es in idaria
 
-Ein Channel-Plugin (`kind: channel`). Der idaria-Kernel aktiviert es aus der `manifest.yaml`. Das Plugin öffnet eine WhatsApp-Web-Session, leitet jeden eingehenden Chat an die Agent-Runtime weiter und sendet die Antwort zurück. Es braucht zuerst einen LLM-Provider, der der Agent-Runtime zugewiesen ist.
+Ein Kanal-Plugin (`kind: channel`). Der idaria-Kernel aktiviert es aus der `manifest.yaml`. Das Plugin öffnet eine WhatsApp-Web-Session, leitet jeden eingehenden Chat an die Agentenlaufzeit weiter und sendet die Antwort zurück. Es braucht zuerst einen Modell-Provider, der der Agentenlaufzeit zugewiesen ist.
 
 ## Einen Agenten ansprechen
 
-**Eine eigene Identität pro Agent wird nicht unterstützt.** Eine Installation ist eine verknüpfte WhatsApp-Nummer (eine Baileys-Session, eine QR-Kopplung), also sind alle Agenten über diese eine Nummer erreichbar. Eine eigene Nummer je Agent bräuchte eine Session je Agent: eigener Auth-State, eigene Kopplung, eigene Zuordnung von Nummer zu Agent. Das Plugin macht das nicht. Für den Betreiber hieße das außerdem eine Nummer und ein Telefon mit WhatsApp pro Agent, und jedes weitere inoffiziell verknüpfte Gerät erhöht das Risiko, dass WhatsApp es einschränkt.
+**Eine eigene Identität pro Agent wird nicht unterstützt.** Eine Installation ist eine verknüpfte WhatsApp-Nummer (eine Baileys-Session, eine QR-Kopplung), also sind alle Agenten über diese eine Nummer erreichbar. Eine eigene Nummer je Agent bräuchte eine Session je Agent: eigener Auth-State, eigene Kopplung, eigene Zuordnung von Nummer zu Agent. Das Plugin macht das nicht. Für den Administrator hieße das außerdem eine Nummer und ein Telefon mit WhatsApp pro Agent, und jedes weitere inoffiziell verknüpfte Gerät erhöht das Risiko, dass WhatsApp es einschränkt.
 
 Stattdessen wählst du den Agenten im Chat:
 
-- `/agents` listet die Agenten, die dir in diesem Channel zur Verfügung stehen.
-- `/agent Mira` wählt Mira für dich in dieser Unterhaltung. Der idaria-Kernel speichert die Auswahl und bestätigt sie einmal mit einer Systemnachricht. Auswählbar sind nur Agenten, die der Betreiber dir in WhatsApp freigegeben hat.
-- `/agent` allein hebt deine Auswahl auf; es gilt wieder die Bindung oder der Standard-Agent.
-- Das Plugin parst die Befehle nicht. WhatsApp kennt keine nativen Bot-Befehle, der Text geht als normale Nachricht an den Agenten, den die Plattform für die Unterhaltung bestimmt hat, und dieser führt den Befehl aus.
+- `/agents` listet die Agenten, die dir in diesem Kanal zur Verfügung stehen.
+- `/agent Mira` wählt Mira für dich in diesem Chat. Der idaria-Kernel speichert die Auswahl und bestätigt sie einmal mit einer Systemnachricht. Auswählbar sind nur Agenten, die der Administrator dir in WhatsApp freigegeben hat.
+- `/agent` allein hebt deine Auswahl auf; es gilt wieder die Zuordnung oder der Standard-Ansprechpartner.
+- Das Plugin parst die Befehle nicht. WhatsApp kennt keine nativen Bot-Befehle, der Text geht als normale Nachricht an den Agenten, den die Plattform für den Chat bestimmt hat, und dieser führt den Befehl aus.
 
-**Wo die Auswahl liegt:** `/agent` wird je Chat und Person gespeichert: der Schlüssel ist die Gruppen-JID (Gruppe) bzw. deine Telefonnummer-JID (Direktchat; die Datenschutz-ID nur, wenn WhatsApp keine Nummer verrät) zusammen mit deiner Identität. In einer Gruppe hat jede Person ihre eigene Auswahl; dieselbe Person hat in getrennten Chats getrennte Auswahlen. Ein Direktchat, den WhatsApp zeitweise über die Telefonnummer und zeitweise über die Datenschutz-ID anspricht, ist deshalb eine Auswahl. Derselbe Schlüssel ist es, den eine Kanalbindung eines Direktchats nennen muss: Direktchats per Telefonnummer-JID binden. Gesendet wird weiter an die JID, die WhatsApp verwendet hat. WhatsApp nennt keine Sprache der Person, Systemnachrichten sind deshalb deutsch, solange keine Sprache bekannt ist.
+**Wo die Auswahl liegt:** `/agent` wird je Chat und Person gespeichert: der Schlüssel ist die Gruppen-JID (Gruppe) bzw. deine Telefonnummer-JID (Direktchat; die Datenschutz-ID nur, wenn WhatsApp keine Nummer verrät) zusammen mit deiner Identität. In einer Gruppe hat jede Person ihre eigene Auswahl; dieselbe Person hat in getrennten Chats getrennte Auswahlen. Ein Direktchat, den WhatsApp zeitweise über die Telefonnummer und zeitweise über die Datenschutz-ID anspricht, ist deshalb eine Auswahl. Derselbe Schlüssel ist es, den eine Zuordnung eines Direktchats nennen muss: Direktchats per Telefonnummer-JID zuordnen. Gesendet wird weiter an die JID, die WhatsApp verwendet hat. WhatsApp nennt keine Sprache der Person, Systemnachrichten sind deshalb deutsch, solange keine Sprache bekannt ist.
 
 Antwortet dir hier kein Agent (er ist abgeschaltet, gelöscht oder steht dir nicht zur Verfügung), bekommst du eine kurze Systemnachricht, die das sagt. Einen Ersatz-Agenten, der stattdessen antwortet, gibt es nicht.
 
-Du bist in jedem Chat dieselbe Person: Auswahl und Verfügbarkeitsregeln des Betreibers hängen an einer Identität, `user:whatsapp-phone:<Nummer>@s.whatsapp.net`. WhatsApp zeigt eine Person zunehmend nur noch über eine Datenschutz-ID (`@lid`); verrät es auch die Telefonnummer, gilt die Nummer, sodass ein Direktchat und jede Gruppe dieselbe Identität teilen. Zeigt WhatsApp nur die Datenschutz-ID, ist diese ID die Identität (und deine Auswahl gilt nicht in einem Chat, in dem deine Nummer sichtbar ist).
+Du bist in jedem Chat dieselbe Person: Auswahl und Verfügbarkeitsregeln des Administrators hängen an einer Identität, `user:whatsapp-phone:<Nummer>@s.whatsapp.net`. WhatsApp zeigt eine Person zunehmend nur noch über eine Datenschutz-ID (`@lid`); verrät es auch die Telefonnummer, gilt die Nummer, sodass ein Direktchat und jede Gruppe dieselbe Identität teilen. Zeigt WhatsApp nur die Datenschutz-ID, ist diese ID die Identität (und deine Auswahl gilt nicht in einem Chat, in dem deine Nummer sichtbar ist).
 
-Wer spricht: Bei einem Agenten in einer Unterhaltung gibt es keine Namenszeile. Sprechen mehrere Agenten in einer Unterhaltung, oder ist es die erste Antwort nach einem Wechsel, beginnt die Antwort mit einer schlichten Namenszeile (`Mira: ...`). Die Worte einer Kollegin stehen nie in der Antwort eines anderen Agenten ([ADR 0379](https://github.com/byte5ai/idaria/blob/main/docs/adr/0379-a-consulted-agent-answers-as-itself-or-is-not-consulted.md)); nur eine kurze Zeile sagt, wenn eine Kollegin nicht antworten konnte. Nachrichten des Systems selbst (zum Beispiel „dieser Agent steht dir nicht zur Verfügung“) sind Klartext ohne Agentennamen.
+Wer spricht: Bei einem Agenten in einem Chat gibt es keine Namenszeile. Sprechen mehrere Agenten in einem Chat, oder ist es die erste Antwort nach einem Wechsel, beginnt die Antwort mit einer schlichten Namenszeile (`Mira: ...`). Die Worte einer Kollegin stehen nie in der Antwort eines anderen Agenten ([ADR 0379](https://github.com/byte5ai/idaria/blob/main/docs/adr/0379-a-consulted-agent-answers-as-itself-or-is-not-consulted.md)); nur eine kurze Zeile sagt, wenn eine Kollegin nicht antworten konnte. Nachrichten des Systems selbst (zum Beispiel „dieser Agent steht dir nicht zur Verfügung“) sind Klartext ohne Agentennamen.
 
 ## Umfragen und Fragen
 
@@ -55,23 +55,23 @@ Dafür registriert das Plugin einen Targeted- und einen Conversation-Send-Provid
 
 ## Erinnerungen und Routinen
 
-Ein Agent kann dir in einem WhatsApp-Chat eine Erinnerung, einen Trigger oder eine wiederkehrende Routine einrichten („erinnere mich morgen um neun“). Das Plugin öffnet bei jedem Turn den Routinen-Scope des Kernels, damit der Agent diese Werkzeuge dort angeboten bekommt, und die Zustellung geht später in denselben Chat: die Nachricht eines Agenten mit Namenszeile, wo nötig, eine Nachricht des Systems (zum Beispiel eine Freigabeanfrage) als Klartext. Ein Lauf ohne Neuigkeiten sendet nichts. Ein Chat, den die Einstellungen des Betreibers nicht mehr erlauben (Gruppen ignoriert, Nummer außerhalb der Allowlist), bekommt nichts; der Lauf schlägt stattdessen fehl. Braucht einen Kernel mit Datenbank (`routinesIntegration`); ohne ihn richten Agenten hier keine Erinnerungen ein.
+Ein Agent kann dir in einem WhatsApp-Chat eine Erinnerung, einen Trigger oder eine wiederkehrende Routine einrichten („erinnere mich morgen um neun“). Das Plugin öffnet bei jedem Turn den Routinen-Scope des Kernels, damit der Agent diese Tools dort angeboten bekommt, und die Zustellung geht später in denselben Chat: die Nachricht eines Agenten mit Namenszeile, wo nötig, eine Nachricht des Systems (zum Beispiel eine Genehmigungsanfrage) als Klartext. Ein Lauf ohne Neuigkeiten sendet nichts. Ein Chat, den die Einstellungen des Administrators nicht mehr erlauben (Gruppen ignoriert, Nummer außerhalb der Allowlist), bekommt nichts; der Lauf schlägt stattdessen fehl. Braucht einen Kernel mit Datenbank (`routinesIntegration`); ohne ihn richten Agenten hier keine Erinnerungen ein.
 
 ## Gruppen
 
 Gruppen werden standardmäßig ignoriert (**Ignore groups** an). Ist das aus:
 
 - Der Bot antwortet nur, wenn er @erwähnt wird, jemand auf eine seiner Nachrichten antwortet oder eine Nachricht mit `/agent` oder `/agents` beginnt. Er antwortet nie auf jede Nachricht.
-- Er antwortet nur, solange WhatsApp ihm die Mitgliederliste der Gruppe liefert. Sonst sagt er das einmal (höchstens alle 10 Minuten je Gruppe) und bleibt still. Das Plugin meldet dem Kernel die Mitgliederliste (`complete`, `partial` oder `unknown`); der Kernel entscheidet damit, was eine Antwort vor diesem Publikum enthalten darf.
+- Er antwortet nur, solange WhatsApp ihm die Mitgliederliste der Gruppe liefert. Sonst sagt er das einmal (höchstens alle 10 Minuten je Gruppe) und bleibt still. Das Plugin meldet dem Kernel die Mitgliederliste (`complete`, `partial` oder `unknown`); der Kernel entscheidet damit, was eine Antwort vor diesem Leserkreis enthalten darf.
 - WhatsApp kann Mitglieder über eine Datenschutz-ID (`@lid`) statt der Telefonnummer ansprechen. Die Liste trägt dann diese ID, mit der Telefonnummer als `externalId`, wenn WhatsApp sie liefert.
 
 ## Installation
 
-1. Installiere über den [Plugin-Hub](https://hub.idaria.ai) in der idaria-Admin-UI (Store, Upload), oder lade das gebaute ZIP direkt hoch.
+1. Installiere über den [idaria Hub](https://hub.idaria.ai) in der idaria-Admin-UI (Store, Upload), oder lade das gebaute ZIP direkt hoch.
 2. Es gibt keinen API-Key. Fülle die unten stehenden Setup-Felder aus und starte das Plugin.
 3. Scanne beim ersten Start den QR-Code mit WhatsApp auf dem Handy (Verknüpfte Geräte), um zu koppeln.
 
-Weise der Agent-Runtime zuerst ein Modell zu, sonst hat der Chat-Agent kein Modell für die Antwort.
+Weise der Agentenlaufzeit zuerst ein Modell zu, sonst hat der Chat-Agent kein Modell für die Antwort.
 
 ## Konfiguration
 

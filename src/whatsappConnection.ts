@@ -206,9 +206,9 @@ export class WhatsAppConnection {
 
         // A WhatsApp-Web bot is linked to an account, so the account's OWN
         // messages are valid input in two cases:
-        //   • self-chat ("Nachricht an mich selbst") — the operator testing/using it,
+        //   • self-chat ("Nachricht an mich selbst") — the administrator testing/using it,
         //   • (dedicated account) others write in → those are fromMe:false anyway.
-        // We must still NOT answer the operator's messages in OTHER chats (their
+        // We must still NOT answer the administrator's messages in OTHER chats (their
         // private conversations) nor our own replies (which land fromMe:true in
         // the user's chat). Rule: drop fromMe UNLESS it's the self-chat.
         const fromMe = Boolean(msg.key.fromMe);
@@ -245,7 +245,7 @@ export class WhatsAppConnection {
         // `/agent` command — never on every message. The own @mention token is
         // removed so "@idaria /agent Mira" reaches the kernel as `/agent Mira`.
         // An unaddressed group message is no turn, but the kernel may want it
-        // (a facilitation reads every message), so it is reported after the
+        // (a moderation reads every message), so it is reported after the
         // allowlist below.
         let text = rawText;
         let addressing: MessageAddressing | undefined = 'direct';
@@ -351,9 +351,9 @@ export class WhatsAppConnection {
     }
   }
 
-  /** Operator-initiated re-pair: unlink the device and come back with a fresh QR. */
+  /** Administrator-initiated re-pair: unlink the device and come back with a fresh QR. */
   async logout(): Promise<void> {
-    this.deps.log('info', 'operator requested WhatsApp re-pair (logout)');
+    this.deps.log('info', 'administrator requested WhatsApp re-pair (logout)');
     try {
       await this.sock?.logout();
       // The resulting `connection.update` (loggedOut) handler wipes auth and

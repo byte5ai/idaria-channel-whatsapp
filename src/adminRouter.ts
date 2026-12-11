@@ -9,7 +9,7 @@ export interface AdminRouterDeps {
   state: ChannelState;
   /** True during the kernel's admin-route smoke probe — return mock data. */
   smokeMode: boolean;
-  /** Operator-triggered re-pair (unlink + fresh QR). */
+  /** Administrator-triggered re-pair (unlink + fresh QR). */
   onLogout: () => Promise<void>;
   /** The server log, for the original of a failed logout. */
   log?: (line: string) => void;
@@ -59,7 +59,7 @@ export function createAdminRouter(deps: AdminRouterDeps): Router {
       await deps.onLogout();
       res.json({ ok: true });
     } catch (err) {
-      logPlatformError('logout_failed', 'operator logout failed', err, deps.log);
+      logPlatformError('logout_failed', 'administrator logout failed', err, deps.log);
       res.status(500).json({ ok: false, error: platformErrorText('logout_failed') });
     }
   });

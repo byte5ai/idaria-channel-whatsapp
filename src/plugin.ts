@@ -124,7 +124,7 @@ export async function activate(ctx: PluginContext, core: CoreApi): Promise<Chann
     log: (line) => core.log('warn', line),
   });
   // Feature-detect: kernels that predate the roster seam simply never get a
-  // provider and keep treating every conversation as direct.
+  // provider and keep treating every chat as direct.
   if (typeof core.registerRosterProvider === 'function') {
     core.registerRosterProvider(channelId, roster);
   } else {
@@ -140,7 +140,7 @@ export async function activate(ctx: PluginContext, core: CoreApi): Promise<Chann
     policy: { ignoreGroups, allowlist },
     // The kernel gets the message first: a typed answer to a poll becomes its
     // card_answer and starts no turn; where it reads everything for a
-    // facilitation the engine drives and the channel starts none either.
+    // moderation the engine drives and the channel starts none either.
     onMessage: async (turn: IncomingTurn, addressing) => {
       await handleAddressed(messageEvents, turn, addressing, () => turns.handle(turn));
     },
@@ -208,7 +208,7 @@ function resolveSingleAgent(ctx: PluginContext): ChatAgent | undefined {
 }
 
 /**
- * What the kernel wants of a conversation: `conversationDelivery` where it has
+ * What the kernel wants of a chat: `conversationDelivery` where it has
  * it, else `isAllMessagesSubscribed` (all or none); `undefined` when neither.
  */
 function deliveryModeOf(

@@ -181,7 +181,7 @@ describe('proactive send', () => {
     assert.equal(p.sent.length, 0);
   });
 
-  it('refuses a group while the operator keeps the bot out of groups', async () => {
+  it('refuses a group while the administrator keeps the bot out of groups', async () => {
     const p = proactive({ ignoreGroups: true });
     await assert.rejects(p.send(ref(GROUP), { text: 'x', speaker: mira }), /ignore_groups/);
     assert.equal(p.sent.length, 0);

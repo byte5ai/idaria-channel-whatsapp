@@ -10,7 +10,7 @@ A signed idaria plugin that connects WhatsApp to your agent team over WhatsApp W
 [![Built for idaria](https://img.shields.io/badge/built%20for-idaria-2496ED.svg)](https://github.com/byte5ai/idaria)
 [![TypeScript](https://img.shields.io/badge/built%20with-TypeScript-3178C6.svg?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 
-[**Main repo**](https://github.com/byte5ai/idaria) · [**Website**](https://idaria.ai) · [**Plugin hub**](https://hub.idaria.ai) · [**What it does**](#what-it-does) · [**Install**](#install)
+[**Main repo**](https://github.com/byte5ai/idaria) · [**Website**](https://idaria.ai) · [**idaria Hub**](https://hub.idaria.ai) · [**What it does**](#what-it-does) · [**Install**](#install)
 
 🇩🇪 Diese Anleitung gibt es auch [auf Deutsch](./README.de.md).
 
@@ -26,36 +26,36 @@ Connects WhatsApp to idaria over WhatsApp Web (Baileys). It pairs as a linked de
 
 ## How it works in idaria
 
-A channel plugin (`kind: channel`). The idaria kernel activates it from `manifest.yaml`. The plugin opens a WhatsApp Web session, forwards each inbound chat to the agent runtime, and sends the response back. It needs an LLM provider assigned to the agent runtime first.
+A channel plugin (`kind: channel`). The idaria kernel activates it from `manifest.yaml`. The plugin opens a WhatsApp Web session, forwards each inbound chat to the agent runtime, and sends the response back. It needs a model provider assigned to the agent runtime first.
 
 ## Addressing an agent
 
-**Per-agent identity is not supported.** One installation is one linked WhatsApp number (one Baileys session, one QR pairing), so every agent is reached through that one number. Giving each agent its own number would mean one session per agent: its own auth state, its own pairing, its own routing from number to agent. The plugin does not do that. For the operator it would also mean one number and one phone with WhatsApp per agent, and every additional unofficial linked device adds to the risk that WhatsApp restricts it.
+**Per-agent identity is not supported.** One installation is one linked WhatsApp number (one Baileys session, one QR pairing), so every agent is reached through that one number. Giving each agent its own number would mean one session per agent: its own auth state, its own pairing, its own routing from number to agent. The plugin does not do that. For the administrator it would also mean one number and one phone with WhatsApp per agent, and every additional unofficial linked device adds to the risk that WhatsApp restricts it.
 
 Instead you choose the agent in the chat:
 
 - `/agents` lists the agents available to you in this channel.
-- `/agent Mira` selects Mira for you in this conversation. The idaria kernel stores the selection and confirms it once with a system message. Only agents the operator made available to you in WhatsApp can be selected.
+- `/agent Mira` selects Mira for you in this chat. The idaria kernel stores the selection and confirms it once with a system message. Only agents the administrator made available to you in WhatsApp can be selected.
 - `/agent` on its own clears your selection; the binding or the default agent applies again.
-- The plugin does not parse the commands. WhatsApp has no native bot commands, so the text is passed on as an ordinary message to the agent the platform resolved for the conversation, and that agent carries the command out.
+- The plugin does not parse the commands. WhatsApp has no native bot commands, so the text is passed on as an ordinary message to the agent the platform resolved for the chat, and that agent carries the command out.
 
 **Where the selection lives:** `/agent` is stored per chat and person: the key is the group JID (a group) or your phone-number JID (a direct chat; the privacy ID only when WhatsApp reveals no number) together with your identity. In a group everyone has their own selection; the same person has separate selections in separate chats. A direct chat that WhatsApp addresses by phone number at one time and by privacy ID at another is therefore one selection. The same key is what a channel binding of a direct chat must name: bind direct chats by phone-number JID. Messages are still sent to the JID WhatsApp used. WhatsApp states no language for a person, so system messages are in German unless a language is known.
 
 If no agent answers you here (the agent is switched off, was deleted, or is not available to you), you get a short system message saying so. There is no fallback agent that answers instead.
 
-You are one person in every chat: your selection and the operator's availability rules are keyed by one identity, `user:whatsapp-phone:<number>@s.whatsapp.net`. WhatsApp increasingly shows a person only by a privacy ID (`@lid`); when it also reveals the phone number, the number is used, so a direct chat and any group share one identity. If WhatsApp shows only the privacy ID, that ID is the identity (and your selection does not carry over to a chat where your number is visible).
+You are one person in every chat: your selection and the administrator's availability rules are keyed by one identity, `user:whatsapp-phone:<number>@s.whatsapp.net`. WhatsApp increasingly shows a person only by a privacy ID (`@lid`); when it also reveals the phone number, the number is used, so a direct chat and any group share one identity. If WhatsApp shows only the privacy ID, that ID is the identity (and your selection does not carry over to a chat where your number is visible).
 
-Who is speaking: with one agent in a conversation there is no name line. Where several agents speak in one conversation, or on the first answer after the speaker changed, the answer starts with a plain name line (`Mira: ...`). A colleague's words never appear inside another agent's answer ([ADR 0379](https://github.com/byte5ai/idaria/blob/main/docs/adr/0379-a-consulted-agent-answers-as-itself-or-is-not-consulted.md)); only a short line says when a colleague could not answer. Messages from the system itself (for example "this agent is not available to you") are plain text without an agent name.
+Who is speaking: with one agent in a chat there is no name line. Where several agents speak in one chat, or on the first answer after the speaker changed, the answer starts with a plain name line (`Mira: ...`). A colleague's words never appear inside another agent's answer ([ADR 0379](https://github.com/byte5ai/idaria/blob/main/docs/adr/0379-a-consulted-agent-answers-as-itself-or-is-not-consulted.md)); only a short line says when a colleague could not answer. Messages from the system itself (for example "this agent is not available to you") are plain text without an agent name.
 
 ## Polls and questions
 
-An agent can ask you a poll or a question (for example in a facilitated discussion). WhatsApp has no native poll or card here, so the idaria kernel posts it as plain, numbered text in an ordinary message and keeps the question open. You answer by typing: the number of an option (`2`), several numbers (`1,3`), a ranking (`2,1,3`), `ja` / `nein`, a number or a date (`2026-12-01`). In a group, reply to the question message (or @mention the bot); in a direct chat a message that addresses the bot is enough when one question is open. The kernel reads the reply and turns it into the same structured answer a card click would be, and then the agent does not also reply to it (the plugin asks the kernel before it starts a turn, waiting at most 1.5 s); a message that does not answer stays an ordinary message. The plugin has no card code of its own: it reports the id of the message it sent and tells the kernel about every inbound message with the message it quotes (`replyToMessageId`) and whether it addresses the bot (`addressedToBot`). Where the kernel reads every message of a group for a facilitation, the plugin also reports unaddressed group messages and starts no turn of its own for addressed ones.
+An agent can ask you a poll or a question (for example in a moderated discussion). WhatsApp has no native poll or card here, so the idaria kernel posts it as plain, numbered text in an ordinary message and keeps the question open. You answer by typing: the number of an option (`2`), several numbers (`1,3`), a ranking (`2,1,3`), `ja` / `nein`, a number or a date (`2026-12-01`). In a group, reply to the question message (or @mention the bot); in a direct chat a message that addresses the bot is enough when one question is open. The kernel reads the reply and turns it into the same structured answer a card click would be, and then the agent does not also reply to it (the plugin asks the kernel before it starts a turn, waiting at most 1.5 s); a message that does not answer stays an ordinary message. The plugin has no card code of its own: it reports the id of the message it sent and tells the kernel about every inbound message with the message it quotes (`replyToMessageId`) and whether it addresses the bot (`addressedToBot`). Where the kernel reads every message of a group for a moderation, the plugin also reports unaddressed group messages and starts no turn of its own for addressed ones.
 
 The plugin registers a targeted and a conversation send provider for this. They declare nothing special: messages go out as `system` text, and the plugin never sends as another agent's own identity (one number).
 
 ## Reminders and routines
 
-An agent can set a reminder, a trigger or a recurring routine for you in a WhatsApp chat ("remind me tomorrow at nine"). The plugin opens the kernel's routines scope on every turn, so the agent is offered these tools there, and the delivery later goes to the same chat: an agent's message with its name line where one is needed, a message from the system (for example an approval request) as plain text. A run with nothing to report sends nothing. A chat the operator's settings no longer allow (groups ignored, a number outside the allowlist) receives nothing; the run fails instead. Needs a kernel with a database (`routinesIntegration`); without it agents set no reminders here.
+An agent can set a reminder, a trigger or a recurring routine for you in a WhatsApp chat ("remind me tomorrow at nine"). The plugin opens the kernel's routines scope on every turn, so the agent is offered these tools there, and the delivery later goes to the same chat: an agent's message with its name line where one is needed, a message from the system (for example an approval request) as plain text. A run with nothing to report sends nothing. A chat the administrator's settings no longer allow (groups ignored, a number outside the allowlist) receives nothing; the run fails instead. Needs a kernel with a database (`routinesIntegration`); without it agents set no reminders here.
 
 ## Groups
 
@@ -67,7 +67,7 @@ Groups are ignored by default (**Ignore groups** on). With it off:
 
 ## Install
 
-1. Install from the [plugin hub](https://hub.idaria.ai) in the idaria admin UI (Store, Upload), or drop the built ZIP in directly.
+1. Install from the [idaria Hub](https://hub.idaria.ai) in the idaria admin UI (Store, Upload), or drop the built ZIP in directly.
 2. There is no API key. Fill the setup fields below, then start the plugin.
 3. On first start, scan the QR code with WhatsApp on the phone (Linked Devices) to pair.
 

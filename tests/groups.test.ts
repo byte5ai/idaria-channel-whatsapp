@@ -74,7 +74,7 @@ function source(overrides: Partial<Parameters<typeof createWhatsAppRosterProvide
   };
 }
 
-describe('conversation roster (audience floor)', () => {
+describe('chat roster (audience floor)', () => {
   it('lists the members of a group as complete', async () => {
     const { src } = source();
     const roster = await createWhatsAppRosterProvider(src).getRoster(GROUP);

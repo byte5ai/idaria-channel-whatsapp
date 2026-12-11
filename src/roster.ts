@@ -11,7 +11,7 @@ import { WHATSAPP_CHANNEL_TYPE } from './emit.js';
 import type { OwnIdentity } from './groupAddressing.js';
 import { logPlatformError, platformErrorStatus, platformErrorText } from './platformErrorText.js';
 
-/** Group membership changes rarely mid-conversation; a short cache keeps a chatty group cheap. */
+/** Group membership changes rarely mid-chat; a short cache keeps a chatty group cheap. */
 export const ROSTER_CACHE_TTL_MS = 30_000;
 
 /** The socket calls the roster needs. Implemented by `WhatsAppConnection`. */

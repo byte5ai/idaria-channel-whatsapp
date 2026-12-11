@@ -14,7 +14,7 @@ function render(answer: SemanticAnswer, history = new InMemorySpeakerHistoryStor
 }
 
 describe('speaker name line (INV-4)', () => {
-  it('one agent in a conversation: never a name line', () => {
+  it('one agent in a chat: never a name line', () => {
     const history = new InMemorySpeakerHistoryStore();
     assert.equal(render({ text: 'Hallo', speaker: mira }, history), 'Hallo');
     assert.equal(render({ text: 'Noch eins', speaker: mira }, history), 'Noch eins');
@@ -59,7 +59,7 @@ describe('criteria 29/30: plain text and channel parity', () => {
     assert.equal(text, 'Ich habe Jonas gefragt.\n\nJonas konnte nicht antworten.');
   });
 
-  it('a system notice is its own text, under no agent name, even in a multi-agent conversation', () => {
+  it('a system notice is its own text, under no agent name, even in a multi-agent chat', () => {
     const history = new InMemorySpeakerHistoryStore();
     render({ text: 'a', speaker: mira }, history);
     render({ text: 'b', speaker: jonas }, history);
