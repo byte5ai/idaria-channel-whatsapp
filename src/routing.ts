@@ -33,9 +33,9 @@ export interface TurnRouterDeps {
  */
 export function routeKeyOf(turn: IncomingTurn): string {
   const phone = turn.metadata?.['senderPhoneJid'];
-  return turn.conversationType === 'direct' && typeof phone === 'string' && phone.length > 0
+  return turn.chatType === 'direct' && typeof phone === 'string' && phone.length > 0
     ? phone
-    : turn.conversationId;
+    : turn.chatId;
 }
 
 /** The person's language (`de`/`en`) when the turn states one; WhatsApp messages carry none, so usually `undefined`. */

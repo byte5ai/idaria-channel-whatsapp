@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import type { ConversationMessageEvent, IncomingTurn } from '@idaria/channel-sdk';
+import type { ChatMessageEvent, IncomingTurn } from '@idaria/channel-sdk';
 
-import { createMessageEvents, handleAddressed, whatsAppInstallationKey, type DeliveryMode } from '../src/conversationMessages.js';
+import { createMessageEvents, handleAddressed, whatsAppInstallationKey, type DeliveryMode } from '../src/chatMessages.js';
 import { buildIncomingTurn } from '../src/inbound.js';
 import { OWN, textMessage } from './helpers.js';
 
@@ -21,10 +21,10 @@ function quotedTurn(jid: string, text: string, quotedId: string, participant?: s
   return buildIncomingTurn('wa', msg, text);
 }
 
-type Report = (e: ConversationMessageEvent) => Promise<{ answeredCard: boolean }>;
+type Report = (e: ChatMessageEvent) => Promise<{ answeredCard: boolean }>;
 
 function setup(mode: DeliveryMode | undefined, opts: { key?: string | undefined; noEmit?: boolean; report?: Report; timeoutMs?: number } = {}) {
-  const events: ConversationMessageEvent[] = [];
+  const events: ChatMessageEvent[] = [];
   const asked: Array<[string, string]> = [];
   const events$ = createMessageEvents({
     channelId: 'wa',
@@ -48,8 +48,8 @@ describe('created events: what the kernel needs to read a typed reply (criterion
     const e = events[0]!;
     assert.equal(e.kind, 'created');
     assert.equal(e.channelType, 'whatsapp');
-    assert.equal(e.conversationId, GROUP);
-    assert.equal(e.conversationType, 'group');
+    assert.equal(e.chatId, GROUP);
+    assert.equal(e.chatType, 'group');
     assert.equal(e.receivedByChannelKey, KEY);
     assert.equal(e.messageId, 'IN1');
     assert.equal(e.replyToMessageId, 'WA1');
@@ -124,7 +124,7 @@ describe('created events: what the kernel needs to read a typed reply (criterion
   });
 });
 
-describe('a typed answer starts no turn (reportConversationMessage)', () => {
+describe('a typed answer starts no turn (reportChatMessage)', () => {
   const dm = () => buildIncomingTurn('wa', textMessage({ jid: ANNA, text: '2', id: 'IN7' }), '2');
 
   async function run(opts: Parameters<typeof setup>[1], mode: DeliveryMode = 'addressed') {
@@ -135,7 +135,7 @@ describe('a typed answer starts no turn (reportConversationMessage)', () => {
   }
 
   it('a message the kernel consumed as an answer starts NO turn', async () => {
-    const reported: ConversationMessageEvent[] = [];
+    const reported: ChatMessageEvent[] = [];
     const r = await run({ report: async (e) => (reported.push(e), { answeredCard: true }) });
     assert.deepEqual([r.started, r.turns], [false, 0]);
     assert.equal(reported.length, 1, 'reported, not emitted twice');
@@ -175,7 +175,7 @@ describe('a typed answer starts no turn (reportConversationMessage)', () => {
     assert.equal(logs.length, 1);
   });
 
-  it('on a kernel without reportConversationMessage: emit and the turn, as before', async () => {
+  it('on a kernel without reportChatMessage: emit and the turn, as before', async () => {
     const r = await run({ report: undefined });
     assert.deepEqual([r.started, r.turns, r.events.length], [true, 1, 1]);
   });

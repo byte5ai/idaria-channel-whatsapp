@@ -208,7 +208,7 @@ describe('selection key and locale (S1: tightest chat key + principal)', () => {
     const lidOnly = buildIncomingTurn('wa', textMessage({ jid: ANNA_LID, text: 'x' }), 'x');
     for (const turn of [byNumber, byLid, lidOnly]) route(turn, 'p');
     assert.deepEqual(calls.map((c) => c.key), [ANNA_PN, ANNA_PN, ANNA_LID]);
-    assert.equal(byLid.conversationId, ANNA_LID, 'the send target stays what WhatsApp addresses');
+    assert.equal(byLid.chatId, ANNA_LID, 'the send target stays what WhatsApp addresses');
   });
 
   it('a group keeps the group JID even when the sender\'s number is known', () => {

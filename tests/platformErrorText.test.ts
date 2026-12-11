@@ -53,12 +53,12 @@ describe('failure text (ADR 0406)', () => {
 
   it('a failed send answers with the fixed sentence; the log holds the original', async () => {
     const logs: string[] = [];
-    const { conversation } = createWhatsAppSendProviders({
+    const { chat } = createWhatsAppSendProviders({
       emitter: { emit: fail },
       policy: { ignoreGroups: false, allowlist: new Set() },
       log: (line) => void logs.push(line),
     });
-    const out = await conversation.sendToConversation(GROUP, { text: 'x' });
+    const out = await chat.sendToChat(GROUP, { text: 'x' });
     assert.deepEqual(out, { outcome: 'unreachable', code: 'channel_error', message: platformErrorText('send_failed') });
     clean(out);
     assert.match(logs.join('\n'), /send_failed .*MARKER/);

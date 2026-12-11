@@ -26,9 +26,9 @@ const sources = readdirSync(SRC)
 function turn(text = 'Hallo'): IncomingTurn {
   return {
     channelId: 'wa',
-    conversationId: '4917@s.whatsapp.net',
+    chatId: '4917@s.whatsapp.net',
     userRef: { kind: 'whatsapp-phone', id: '4917@s.whatsapp.net' },
-    conversationType: 'direct',
+    chatType: 'direct',
     text,
   };
 }
@@ -143,13 +143,13 @@ describe('criterion 5: every WhatsApp output carries a speaker (agent or system)
     const { emitter } = recordingEmitter();
     const agent = fakeAgent([{ text: 'ok', speaker: mira }]);
     const handler = createTurnHandler({ route: boundRoute(agent), emitter, log: () => {} });
-    await handler.handle({ ...turn('/agent Mira'), conversationId: '1203@g.us', conversationType: 'group' });
+    await handler.handle({ ...turn('/agent Mira'), chatId: '1203@g.us', chatType: 'group' });
     const input = agent.inputs[0]!;
     assert.equal(input['userMessage'], '/agent Mira');
     assert.equal(input['sessionScope'], 'whatsapp:1203@g.us');
     const origin = input['origin'] as Record<string, unknown>;
     assert.equal(origin['channelType'], 'whatsapp');
-    assert.equal(origin['conversationType'], 'group');
-    assert.equal(origin['channelConversationId'], '1203@g.us');
+    assert.equal(origin['chatType'], 'group');
+    assert.equal(origin['channelChatId'], '1203@g.us');
   });
 });

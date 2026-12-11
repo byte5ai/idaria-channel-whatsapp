@@ -1,7 +1,9 @@
 # Changelog
 
-## Unreleased
+## 0.6.0
 
+- **Breaking: needs idaria core 2.x.** The channel follows the kernel's renamed code names (byte5ai/idaria#2978, hard cut, no alias): it builds against `@idaria/plugin-api` 2.0.0 and `@idaria/channel-sdk` 0.5.0 (neither on npm yet when this was written), and `compat.core` is `>=2.0.0 <3.0`. An older kernel refuses this version; core 2.x refuses the versions before it. In the code: `chatId`, `chatType`, `chatKey`, `chatRef`, `chatDelivery`, `emitChatMessage` / `reportChatMessage`, `registerChatSendProvider` / `sendToChat`, `ChatRosterProvider`, `ChatMessageEvent`, `pendingClarifyingQuestion`. The plugin's own names follow (`src/chatMessages.ts`, the `chat` send provider). WhatsApp's own message field `conversation` (Baileys) stays.
+- A stored delivery reference (triggers, routines) is now written and read as `{ kind: "channel", channelId, chatId }`. The kernel's migration rewrites the references this channel stored as `conversationId`; this version must be installed together with the kernel update, an older version does not read a migrated reference. No setup field, vault key, auth state or route changed.
 - Texts use the words of the binding idaria glossary of 2026-12-08 (`docs/terminology.md` in byte5ai/idaria): administrator (was operator, Betreiber), chat (was conversation, Unterhaltung), moderation (was facilitation), agent runtime (was orchestrator), kernel, model provider (was LLM provider), secret, idaria Hub for the standard source; in German also Kanal, Agentenlaufzeit, Tool, Zuordnung, Standard-Ansprechpartner, Genehmigung and Leserkreis. This covers both READMEs, the manifest description, setup guide and comments, code comments, test names, and the English texts the channel reports or logs (send refusals such as "the administrator's allowlist does not include this number", the re-pair and logout log lines). The operator web interface is called idaria Admin in both READMEs. Prose only: identifiers, manifest keys, service names, codes and JSON fields keep the code names the kernel has today, so behaviour is unchanged.
 
 ## 0.5.1

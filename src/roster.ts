@@ -1,10 +1,10 @@
 import { jidNormalizedUser, type GroupMetadata } from '@whiskeysockets/baileys';
 
 import {
-  type ConversationParticipant,
-  type ConversationRoster,
-  type ConversationRosterProvider,
-  type ConversationRosterRequest,
+  type ChatRosterMember,
+  type ChatRoster,
+  type ChatRosterProvider,
+  type ChatRosterRequest,
 } from '@idaria/channel-sdk';
 
 import { WHATSAPP_CHANNEL_TYPE } from './emit.js';
@@ -30,7 +30,7 @@ const PARTICIPANT_KIND = 'whatsapp-phone' as const;
  * privacy LID, the same form `key.participant` carries on their messages).
  * `phoneJid` is the phone-number form when WhatsApp also gave it.
  */
-function participantOf(jid: string, phoneJid?: string): ConversationParticipant {
+function participantOf(jid: string, phoneJid?: string): ChatRosterMember {
   const id = jidNormalizedUser(jid);
   return {
     userRef: { kind: PARTICIPANT_KIND, id },
@@ -38,7 +38,7 @@ function participantOf(jid: string, phoneJid?: string): ConversationParticipant 
   };
 }
 
-function selfParticipant(own: OwnIdentity): ConversationParticipant | undefined {
+function selfParticipant(own: OwnIdentity): ChatRosterMember | undefined {
   const id = own.jid || own.lid;
   return id ? { userRef: { kind: PARTICIPANT_KIND, id }, isBot: true } : undefined;
 }
@@ -52,9 +52,9 @@ export function rosterFromGroupMetadata(
   meta: Pick<GroupMetadata, 'participants' | 'size'>,
   own: OwnIdentity,
   readAt: Date,
-): ConversationRoster {
+): ChatRoster {
   const self = selfParticipant(own);
-  const base = { conversationType: 'group' as const, ...(self ? { self } : {}), readAt: readAt.toISOString() };
+  const base = { chatType: 'group' as const, ...(self ? { self } : {}), readAt: readAt.toISOString() };
   const listed = meta.participants ?? [];
   if (listed.length === 0) {
     return {
@@ -82,13 +82,13 @@ export function rosterFromGroupMetadata(
 
 /** `statusCode` and `statusDetail` are plugin-written, never WhatsApp's words (ADR-0406). */
 function unknownRoster(
-  conversationType: 'group' | 'direct',
+  chatType: 'group' | 'direct',
   readAt: Date,
   statusCode: string,
   statusDetail: string,
-): ConversationRoster {
+): ChatRoster {
   return {
-    conversationType,
+    chatType,
     participants: [],
     partial: true,
     status: 'unknown',
@@ -107,8 +107,8 @@ function unknownRoster(
 export function createWhatsAppRosterProvider(
   source: RosterSource,
   now: () => Date = () => new Date(),
-): ConversationRosterProvider & { invalidate(groupJid: string): void } {
-  const cache = new Map<string, { roster: ConversationRoster; at: number }>();
+): ChatRosterProvider & { invalidate(groupJid: string): void } {
+  const cache = new Map<string, { roster: ChatRoster; at: number }>();
 
   return {
     channelType: WHATSAPP_CHANNEL_TYPE,
@@ -117,22 +117,22 @@ export function createWhatsAppRosterProvider(
       cache.delete(groupJid);
     },
 
-    async getRoster(conversationId: string, opts?: ConversationRosterRequest) {
+    async getRoster(chatId: string, opts?: ChatRosterRequest) {
       const readAt = now();
       const own = source.ownIdentity();
-      if (!conversationId.endsWith('@g.us')) {
+      if (!chatId.endsWith('@g.us')) {
         const self = selfParticipant(own);
         return {
-          conversationType: 'direct',
-          participants: [participantOf(conversationId)],
+          chatType: 'direct',
+          participants: [participantOf(chatId)],
           ...(self ? { self } : {}),
           partial: false,
           status: 'complete',
           readAt: readAt.toISOString(),
-        } satisfies ConversationRoster;
+        } satisfies ChatRoster;
       }
 
-      const cached = cache.get(conversationId);
+      const cached = cache.get(chatId);
       if (!opts?.fresh && cached && readAt.getTime() - cached.at < ROSTER_CACHE_TTL_MS) {
         return cached.roster;
       }
@@ -140,8 +140,8 @@ export function createWhatsAppRosterProvider(
         return unknownRoster('group', readAt, 'not_connected', 'WhatsApp is not connected');
       }
       try {
-        const roster = rosterFromGroupMetadata(await source.groupMetadata(conversationId), own, readAt);
-        if (roster.status === 'complete') cache.set(conversationId, { roster, at: readAt.getTime() });
+        const roster = rosterFromGroupMetadata(await source.groupMetadata(chatId), own, readAt);
+        if (roster.status === 'complete') cache.set(chatId, { roster, at: readAt.getTime() });
         return roster;
       } catch (err) {
         logPlatformError('member_list_failed', 'roster read failed', err, source.log);

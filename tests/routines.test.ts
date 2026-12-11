@@ -22,9 +22,9 @@ const GROUP = '120363000000000000@g.us';
 function turn(over: Partial<IncomingTurn> = {}): IncomingTurn {
   return {
     channelId: 'wa',
-    conversationId: ANNA,
+    chatId: ANNA,
     userRef: { kind: 'whatsapp-phone', id: ANNA },
-    conversationType: 'direct',
+    chatType: 'direct',
     text: 'Erinnere mich morgen an den Bericht.',
     ...over,
   };
@@ -70,8 +70,8 @@ describe('routines scope per turn', () => {
     createWhatsAppRoutineTurn(routines as never, CHANNEL_ID)({ userId: ANNA, jid: ANNA });
     createWhatsAppRoutineTurn(routines as never, CHANNEL_ID)({ userId: ANNA, jid: GROUP });
     assert.deepEqual(seen, [
-      { userId: ANNA, channel: 'whatsapp', conductorBinding: false, conversationRef: { kind: 'channel', channelId: CHANNEL_ID, conversationId: ANNA } },
-      { userId: ANNA, channel: 'whatsapp', conductorBinding: false, conversationRef: { kind: 'channel', channelId: CHANNEL_ID, conversationId: GROUP } },
+      { userId: ANNA, channel: 'whatsapp', conductorBinding: false, chatRef: { kind: 'channel', channelId: CHANNEL_ID, chatId: ANNA } },
+      { userId: ANNA, channel: 'whatsapp', conductorBinding: false, chatRef: { kind: 'channel', channelId: CHANNEL_ID, chatId: GROUP } },
     ]);
   });
 
@@ -101,7 +101,7 @@ describe('routines scope per turn', () => {
         };
       },
     });
-    await handler.handle(turn({ conversationId: GROUP, conversationType: 'group' }));
+    await handler.handle(turn({ chatId: GROUP, chatType: 'group' }));
     assert.deepEqual(events, [{ userId: ANNA, jid: GROUP }, { inside: true, userId: ANNA }]);
     assert.equal(sent.length, 1);
   });
@@ -135,10 +135,10 @@ describe('routines scope per turn', () => {
 });
 
 describe('proactive send', () => {
-  const ref = (conversationId: string, extra: Record<string, unknown> = {}) => ({
+  const ref = (chatId: string, extra: Record<string, unknown> = {}) => ({
     kind: 'channel',
     channelId: CHANNEL_ID,
-    conversationId,
+    chatId,
     ...extra,
   });
 
@@ -173,6 +173,18 @@ describe('proactive send', () => {
       await assert.rejects(p.send(bad, { text: 'x', speaker: mira }));
     }
     assert.equal(p.sent.length, 0);
+  });
+
+  it('delivers to a reference the kernel migrated from `conversationId` to `chatId` (byte5ai/idaria#2978)', async () => {
+    // What plugin 0.5.1 stored: { kind, channelId, conversationId }. The kernel's
+    // migration renamed the one key and left the rest alone.
+    const p = proactive();
+    await p.send({ kind: 'channel', channelId: CHANNEL_ID, chatId: ANNA }, { text: 'Erinnerung.', speaker: mira });
+    assert.equal(p.sent.length, 1);
+    assert.equal(p.sent[0]!.jid, ANNA);
+    // A reference that was not migrated names no chat any more: nothing is guessed.
+    await assert.rejects(p.send({ kind: 'channel', channelId: CHANNEL_ID, conversationId: ANNA }, { text: 'x', speaker: mira }));
+    assert.equal(p.sent.length, 1);
   });
 
   it('refuses a ref that names a bot: this installation is one number', async () => {

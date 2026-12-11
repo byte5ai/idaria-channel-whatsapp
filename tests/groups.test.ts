@@ -80,7 +80,7 @@ describe('chat roster (audience floor)', () => {
     const roster = await createWhatsAppRosterProvider(src).getRoster(GROUP);
     assert.equal(roster?.status, 'complete');
     assert.equal(roster?.partial, false);
-    assert.equal(roster?.conversationType, 'group');
+    assert.equal(roster?.chatType, 'group');
     assert.deepEqual(roster?.participants.map((p) => p.userRef.id), [ANNA, '4917222222222@s.whatsapp.net', OWN.jid]);
     assert.equal(roster?.participants[0]?.userRef.kind, 'whatsapp-phone');
     assert.equal(roster?.self?.isBot, true);
@@ -150,7 +150,7 @@ describe('chat roster (audience floor)', () => {
   it('a 1:1 chat is complete: the other person and the bot', async () => {
     const { src, calls } = source();
     const roster = await createWhatsAppRosterProvider(src).getRoster(ANNA);
-    assert.equal(roster?.conversationType, 'direct');
+    assert.equal(roster?.chatType, 'direct');
     assert.equal(roster?.status, 'complete');
     assert.equal(roster?.participants.length, 1);
     assert.deepEqual(calls, []);

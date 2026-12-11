@@ -1,7 +1,7 @@
 import {
   parsePrincipal,
   type ChannelUserRef,
-  type ConversationSendProvider,
+  type ChatSendProvider,
   type SendProviderCapabilities,
   type TargetedDeliveryOutcome,
   type TargetedMessage,
@@ -84,7 +84,7 @@ async function deliver(
   try {
     // The WhatsApp message id: what a reply to this message names as its quote.
     const messageId = await deps.emitter.emit(jid, systemAnswer(text));
-    return { outcome: 'delivered', ...(messageId ? { messageId } : {}), conversationId: jid };
+    return { outcome: 'delivered', ...(messageId ? { messageId } : {}), chatId: jid };
   } catch (err) {
     // ADR-0406: WhatsApp's words go to the log, the caller gets this plugin's sentence.
     logPlatformError('send_failed', 'send failed', err, deps.log);
@@ -99,7 +99,7 @@ function isAllowedRecipient(jid: string, policy: SendPolicy): boolean {
 }
 
 /** Why a chat may not be posted to under the administrator's policy. */
-export interface ConversationRefusal {
+export interface ChatRefusal {
   readonly code: 'no_binding' | 'not_permitted';
   readonly message: string;
 }
@@ -107,16 +107,16 @@ export interface ConversationRefusal {
 /**
  * The JID a chat send goes to, or why it may not go out: not a WhatsApp
  * chat, a group while the administrator keeps the bot out of groups, or a person the
- * allowlist does not name. Shared by `sendToConversation` and the routines'
+ * allowlist does not name. Shared by `sendToChat` and the routines'
  * proactive send, so both refuse the same chats.
  */
-export function conversationTarget(
-  conversationId: string,
+export function chatTarget(
+  chatId: string,
   policy: SendPolicy,
-): { readonly jid: string } | { readonly refusal: ConversationRefusal } {
-  const jid = conversationId.trim().toLowerCase();
+): { readonly jid: string } | { readonly refusal: ChatRefusal } {
+  const jid = chatId.trim().toLowerCase();
   if (!isGroupJid(jid) && !isUserJid(jid)) {
-    return { refusal: { code: 'no_binding', message: `'${conversationId}' is not a WhatsApp chat id` } };
+    return { refusal: { code: 'no_binding', message: `'${chatId}' is not a WhatsApp chat id` } };
   }
   if (isGroupJid(jid) && policy.ignoreGroups) {
     return { refusal: { code: 'not_permitted', message: 'the administrator keeps this bot out of groups (ignore_groups)' } };
@@ -129,7 +129,7 @@ export function conversationTarget(
 
 export function createWhatsAppSendProviders(deps: WhatsAppSendProviderDeps): {
   readonly targeted: TargetedSendProvider;
-  readonly conversation: ConversationSendProvider;
+  readonly chat: ChatSendProvider;
 } {
   const supports = WHATSAPP_SEND_CAPABILITIES;
   return {
@@ -151,12 +151,12 @@ export function createWhatsAppSendProviders(deps: WhatsAppSendProviderDeps): {
         return deliver(deps, jid, message);
       },
     },
-    conversation: {
+    chat: {
       channelType: WHATSAPP_CHANNEL_TYPE,
       supports,
-      async sendToConversation(conversationId, message, opts) {
+      async sendToChat(chatId, message, opts) {
         if (opts?.asChannelKey !== undefined) return unreachable('not_permitted', NO_NAMED_IDENTITY);
-        const target = conversationTarget(conversationId, deps.policy);
+        const target = chatTarget(chatId, deps.policy);
         if ('refusal' in target) return unreachable(target.refusal.code, target.refusal.message);
         return deliver(deps, target.jid, message);
       },

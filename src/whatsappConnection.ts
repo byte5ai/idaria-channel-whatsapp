@@ -17,7 +17,7 @@ import type { IncomingTurn } from '@idaria/channel-sdk';
 import type { MemoryAccessor } from '@idaria/plugin-api';
 
 import { useMemoryAuthState } from './authState.js';
-import type { MessageAddressing } from './conversationMessages.js';
+import type { MessageAddressing } from './chatMessages.js';
 import { groupAddressing, stripOwnMention, type OwnIdentity } from './groupAddressing.js';
 import { buildIncomingTurn, extractText, phoneCandidates } from './inbound.js';
 import { makeBaileysLogger, type BaileysLogger, type LogSink } from './logger.js';

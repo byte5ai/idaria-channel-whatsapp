@@ -10,9 +10,9 @@ import { boundRoute, deferredAgent, fakeAgent, manualClock, mira } from './helpe
 const JID = '4917@s.whatsapp.net';
 const turn: IncomingTurn = {
   channelId: 'wa',
-  conversationId: JID,
+  chatId: JID,
   userRef: { kind: 'whatsapp-phone', id: JID },
-  conversationType: 'direct',
+  chatType: 'direct',
   text: 'Erstelle den Bericht',
 };
 

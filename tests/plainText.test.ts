@@ -129,9 +129,9 @@ describe('criteria 29/30: plain text and channel parity', () => {
 
   it('a group turn is marked as group, a 1:1 as direct', () => {
     const group = buildIncomingTurn('wa', textMessage({ jid: '1203@g.us', participant: '4917@s.whatsapp.net', text: 'hi' }), 'hi');
-    assert.equal(group.conversationType, 'group');
+    assert.equal(group.chatType, 'group');
     assert.equal(group.userRef.id, '4917@s.whatsapp.net');
     const direct = buildIncomingTurn('wa', textMessage({ jid: '4917@s.whatsapp.net', text: 'hi' }), 'hi');
-    assert.equal(direct.conversationType, 'direct');
+    assert.equal(direct.chatType, 'direct');
   });
 });

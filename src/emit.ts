@@ -53,13 +53,13 @@ export function systemAnswer(text: string): SemanticAnswer {
  */
 export function renderWhatsAppText(
   answer: SemanticAnswer,
-  conversationKey: string,
+  chatKey: string,
   speakerHistory: SpeakerHistoryStore,
   pendingInteractives?: PendingInteractiveStore,
 ): string {
   const plain = renderPlainAnswer(answer, {
     nativeIdentity: false,
-    conversationKey,
+    chatKey,
     speakerHistory,
     ...(pendingInteractives ? { pendingInteractives } : {}),
   });

@@ -37,7 +37,7 @@ describe('criterion 31: no undeclared decoration reaches the user', () => {
     const answer = {
       text: 'Der Auftrag ist angelegt.',
       speaker: mira,
-      verifier: { status: 'verified' },
+      factCheck: { status: 'verified' },
       disclaimer: 'unverified claims',
       followUps: [{ label: 'Mehr', prompt: 'Mehr bitte' }],
       agentsConsulted: [{ label: 'Jonas', status: 'success' }],

@@ -51,12 +51,12 @@ function setup(over: { policy?: Partial<SendPolicy>; failSend?: boolean } = {}) 
 
 describe('send providers: what WhatsApp declares and does', () => {
   it('declares nothing: no named identity (one number), no mentions, no AI label, no native polls or cards', () => {
-    const { targeted, conversation } = setup();
-    for (const provider of [targeted, conversation]) {
+    const { targeted, chat } = setup();
+    for (const provider of [targeted, chat]) {
       assert.equal(provider.channelType, 'whatsapp');
       assert.deepEqual(provider.supports, {});
     }
-    assert.equal('updateCard' in conversation, false);
+    assert.equal('updateCard' in chat, false);
   });
 
   it('a DM goes out as ONE system text through the single emitter and reports its ids', async () => {
@@ -65,15 +65,15 @@ describe('send providers: what WhatsApp declares and does', () => {
       { principalId: `user:whatsapp-phone:${ANNA}` },
       { text: 'Der Bericht liegt vor.', attachments: [{ kind: 'image', url: 'https://x.test/a.png', altText: 'Chart' } as never] },
     );
-    assert.deepEqual(outcome, { outcome: 'delivered', messageId: 'WA1', conversationId: ANNA });
+    assert.deepEqual(outcome, { outcome: 'delivered', messageId: 'WA1', chatId: ANNA });
     assert.deepEqual(sent, [{ jid: ANNA, text: 'Der Bericht liegt vor.\n\nChart: https://x.test/a.png' }]);
     assert.deepEqual(speakers, [{ kind: 'system' }], 'the plugin cannot name an agent here, so it speaks as the system');
   });
 
   it('refuses to send as a named identity rather than substituting the number\'s own', async () => {
-    const { targeted, conversation, sent } = setup();
+    const { targeted, chat, sent } = setup();
     const dm = await targeted.sendToUser({ principalId: `user:whatsapp-phone:${ANNA}` }, { text: 'x' }, { asChannelKey: 'whatsapp:mira' });
-    const group = await conversation.sendToConversation(GROUP, { text: 'x' }, { asChannelKey: 'whatsapp:mira' });
+    const group = await chat.sendToChat(GROUP, { text: 'x' }, { asChannelKey: 'whatsapp:mira' });
     for (const outcome of [dm, group]) {
       assert.equal(outcome.outcome, 'unreachable');
       assert.equal(outcome.outcome === 'unreachable' && outcome.code, 'not_permitted');
@@ -92,18 +92,18 @@ describe('send providers: what WhatsApp declares and does', () => {
   });
 
   it('honours the administrator\'s allowlist for outbound messages; a LID never passes a set allowlist', async () => {
-    const { targeted, conversation, sent } = setup({ policy: { allowlist: new Set(['4917111111111']) } });
+    const { targeted, chat, sent } = setup({ policy: { allowlist: new Set(['4917111111111']) } });
     assert.equal((await targeted.sendToUser({ principalId: `user:whatsapp-phone:${ANNA}` }, { text: 'ok' })).outcome, 'delivered');
     const other = await targeted.sendToUser({ principalId: 'user:whatsapp-phone:4917999999999@s.whatsapp.net' }, { text: 'no' });
     assert.equal(other.outcome === 'unreachable' && other.code, 'not_permitted');
-    const lid = await conversation.sendToConversation('55512345678@lid', { text: 'no' });
+    const lid = await chat.sendToChat('55512345678@lid', { text: 'no' });
     assert.equal(lid.outcome === 'unreachable' && lid.code, 'not_permitted');
     assert.equal(sent.length, 1);
   });
 
   it('stays out of groups when the administrator ignores groups', async () => {
-    const { conversation, sent } = setup({ policy: { ignoreGroups: true } });
-    const outcome = await conversation.sendToConversation(GROUP, { text: 'x' });
+    const { chat, sent } = setup({ policy: { ignoreGroups: true } });
+    const outcome = await chat.sendToChat(GROUP, { text: 'x' });
     assert.equal(outcome.outcome === 'unreachable' && outcome.code, 'not_permitted');
     assert.equal(sent.length, 0);
   });
@@ -112,18 +112,18 @@ describe('send providers: what WhatsApp declares and does', () => {
     const dead = setup({ failSend: true });
     const outcome = await dead.targeted.sendToUser({ principalId: `user:whatsapp-phone:${ANNA}` }, { text: 'x' });
     assert.equal(outcome.outcome === 'unreachable' && outcome.code, 'channel_error');
-    const { conversation } = setup();
-    const foreign = await conversation.sendToConversation('19:abc@thread.v2', { text: 'x' });
+    const { chat } = setup();
+    const foreign = await chat.sendToChat('19:abc@thread.v2', { text: 'x' });
     assert.equal(foreign.outcome === 'unreachable' && foreign.code, 'no_binding');
   });
 });
 
 describe('polls and cards are the kernel\'s to render (criterion 30 is tested kernel-side)', () => {
   it('a poll or card that reaches the provider anyway is refused, not posted as unanswerable text', async () => {
-    const { conversation, targeted, sent } = setup();
+    const { chat, targeted, sent } = setup();
     const card: QuestionCard = { cardId: 'c', title: 't', questions: [{ id: 'q', kind: 'date', label: 'Wann?' }] };
     for (const message of [{ text: 'x', poll }, { text: 'x', card }]) {
-      const a = await conversation.sendToConversation(GROUP, message);
+      const a = await chat.sendToChat(GROUP, message);
       const b = await targeted.sendToUser({ principalId: `user:whatsapp-phone:${ANNA}` }, message);
       for (const outcome of [a, b]) assert.equal(outcome.outcome === 'unreachable' && outcome.code, 'channel_error');
     }
@@ -131,10 +131,10 @@ describe('polls and cards are the kernel\'s to render (criterion 30 is tested ke
   });
 
   it('the numbered text the kernel posts goes out as ONE message and its WhatsApp id is reported, so a reply can name it', async () => {
-    const { conversation, sent } = setup();
+    const { chat, sent } = setup();
     const text = 'Kurze Abstimmung:\n\nWelcher Termin passt?\n1) Dienstag\n2) Mittwoch';
-    const outcome = await conversation.sendToConversation(GROUP, { text });
-    assert.deepEqual(outcome, { outcome: 'delivered', messageId: 'WA1', conversationId: GROUP });
+    const outcome = await chat.sendToChat(GROUP, { text });
+    assert.deepEqual(outcome, { outcome: 'delivered', messageId: 'WA1', chatId: GROUP });
     assert.deepEqual(sent, [{ jid: GROUP, text }]);
   });
 });

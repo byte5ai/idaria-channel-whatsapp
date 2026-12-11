@@ -10,7 +10,7 @@ import {
   FollowUpOption,
   IncomingTurn,
   OutgoingFileAttachment,
-  PendingUserChoice,
+  PendingClarifyingQuestion,
   TurnOrigin,
 } from '@idaria/channel-sdk';
 
@@ -19,8 +19,8 @@ const USER_KIND = 'whatsapp-phone' as const;
 const CHANNEL_TYPE = 'whatsapp';
 
 /** The session scope the plugin has always used for a WhatsApp chat. */
-export function sessionScopeOf(conversationId: string): string {
-  return `${CHANNEL_TYPE}:${conversationId}`;
+export function sessionScopeOf(chatId: string): string {
+  return `${CHANNEL_TYPE}:${chatId}`;
 }
 
 /**
@@ -142,10 +142,10 @@ export function buildTurnOrigin(turn: IncomingTurn, messageId: string | undefine
   const principal = parsePrincipal(channelUserPrincipal(principalRefOf(turn)));
   return {
     channelType: CHANNEL_TYPE,
-    scope: parseSessionScope(sessionScopeOf(turn.conversationId)),
+    scope: parseSessionScope(sessionScopeOf(turn.chatId)),
     ...(principal ? { principal } : {}),
-    ...(turn.conversationType ? { conversationType: turn.conversationType } : {}),
-    channelConversationId: turn.conversationId,
+    ...(turn.chatType ? { chatType: turn.chatType } : {}),
+    channelChatId: turn.chatId,
     ...(messageId ? { messageId } : {}),
     speaker: {
       kind: turn.userRef.kind,
@@ -172,8 +172,8 @@ export function buildIncomingTurn(channelId: string, msg: WAMessage, text: strin
     channelId,
     channelType: CHANNEL_TYPE,
     channelKey: remoteJid,
-    conversationId: remoteJid,
-    conversationType: isGroup ? 'group' : 'direct',
+    chatId: remoteJid,
+    chatType: isGroup ? 'group' : 'direct',
     userRef: {
       kind: USER_KIND,
       id: normalised,
@@ -194,7 +194,7 @@ export function buildIncomingTurn(channelId: string, msg: WAMessage, text: strin
 /** Normalised, channel-agnostic result drained from a `handleTurnStream`. */
 export interface FoldedAnswer {
   answer: string;
-  pendingUserChoice?: PendingUserChoice;
+  pendingClarifyingQuestion?: PendingClarifyingQuestion;
   followUpOptions?: FollowUpOption[];
   attachments?: DiagramAttachment[];
   fileAttachments?: OutgoingFileAttachment[];
@@ -212,7 +212,7 @@ export async function foldStream(stream: AsyncIterable<ChatStreamEvent>): Promis
     if (ev.type === 'done') {
       folded = {
         answer: ev.answer,
-        ...(ev.pendingUserChoice ? { pendingUserChoice: ev.pendingUserChoice } : {}),
+        ...(ev.pendingClarifyingQuestion ? { pendingClarifyingQuestion: ev.pendingClarifyingQuestion } : {}),
         ...(ev.followUpOptions ? { followUpOptions: ev.followUpOptions } : {}),
         ...(ev.attachments ? { attachments: ev.attachments } : {}),
         ...(ev.fileAttachments ? { fileAttachments: ev.fileAttachments } : {}),

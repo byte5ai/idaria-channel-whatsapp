@@ -2,7 +2,7 @@ import type { SpeakerHistoryStore } from '@idaria/channel-sdk';
 import type { MemoryAccessor } from '@idaria/plugin-api';
 
 const HISTORY_FILE = 'speaker-history.json';
-const MAX_CONVERSATIONS = 500;
+const MAX_CHATS = 500;
 const FLUSH_DELAY_MS = 2_000;
 
 interface Entry {
@@ -23,7 +23,7 @@ interface StoredEntry {
  * cost a later redundant or missing name line, never an answer.
  */
 export class PersistentSpeakerHistoryStore implements SpeakerHistoryStore {
-  private readonly byConversation = new Map<string, Entry>();
+  private readonly byChat = new Map<string, Entry>();
   private flushTimer: ReturnType<typeof setTimeout> | undefined;
 
   constructor(
@@ -39,7 +39,7 @@ export class PersistentSpeakerHistoryStore implements SpeakerHistoryStore {
       const parsed = JSON.parse(await this.memory.readFile(HISTORY_FILE)) as Record<string, StoredEntry>;
       for (const [key, stored] of Object.entries(parsed)) {
         if (!Array.isArray(stored.agentIds)) continue;
-        this.byConversation.set(key, {
+        this.byChat.set(key, {
           agentIds: new Set(stored.agentIds.filter((id) => typeof id === 'string')),
           ...(typeof stored.lastAgentId === 'string' ? { lastAgentId: stored.lastAgentId } : {}),
         });
@@ -49,17 +49,17 @@ export class PersistentSpeakerHistoryStore implements SpeakerHistoryStore {
     }
   }
 
-  get(conversationKey: string): { agentIds: ReadonlySet<string>; lastAgentId?: string } | undefined {
-    return this.byConversation.get(conversationKey);
+  get(chatKey: string): { agentIds: ReadonlySet<string>; lastAgentId?: string } | undefined {
+    return this.byChat.get(chatKey);
   }
 
-  record(conversationKey: string, agentId: string): void {
-    const previous = this.byConversation.get(conversationKey);
+  record(chatKey: string, agentId: string): void {
+    const previous = this.byChat.get(chatKey);
     const agentIds = new Set(previous?.agentIds ?? []);
     agentIds.add(agentId);
     // Re-insert so the Map keeps recency order for the bounded eviction below.
-    this.byConversation.delete(conversationKey);
-    this.byConversation.set(conversationKey, { agentIds, lastAgentId: agentId });
+    this.byChat.delete(chatKey);
+    this.byChat.set(chatKey, { agentIds, lastAgentId: agentId });
     this.evictOldest();
     this.scheduleFlush();
   }
@@ -72,7 +72,7 @@ export class PersistentSpeakerHistoryStore implements SpeakerHistoryStore {
     }
     if (!this.memory) return;
     const out: Record<string, StoredEntry> = {};
-    for (const [key, entry] of this.byConversation) {
+    for (const [key, entry] of this.byChat) {
       out[key] = {
         agentIds: [...entry.agentIds],
         ...(entry.lastAgentId !== undefined ? { lastAgentId: entry.lastAgentId } : {}),
@@ -86,10 +86,10 @@ export class PersistentSpeakerHistoryStore implements SpeakerHistoryStore {
   }
 
   private evictOldest(): void {
-    while (this.byConversation.size > MAX_CONVERSATIONS) {
-      const oldest = this.byConversation.keys().next().value;
+    while (this.byChat.size > MAX_CHATS) {
+      const oldest = this.byChat.keys().next().value;
       if (oldest === undefined) return;
-      this.byConversation.delete(oldest);
+      this.byChat.delete(oldest);
     }
   }
 

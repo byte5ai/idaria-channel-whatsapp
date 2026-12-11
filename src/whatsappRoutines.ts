@@ -19,7 +19,7 @@ import { isNoReply } from '@idaria/channel-sdk';
 import type { RoutinesIntegration, RoutineTurnRunner } from '@idaria/plugin-api';
 
 import { WHATSAPP_CHANNEL_TYPE, systemAnswer, type AnswerEmitter } from './emit.js';
-import { conversationTarget, type SendPolicy } from './sendProviders.js';
+import { chatTarget, type SendPolicy } from './sendProviders.js';
 
 /** The channel the routines file a WhatsApp turn under, and the sender's key. */
 export const WHATSAPP_ROUTINE_CHANNEL = WHATSAPP_CHANNEL_TYPE;
@@ -33,7 +33,7 @@ type ProactiveSend = Parameters<RoutinesIntegration['publishProactiveSend']>[1];
 export interface WhatsAppDeliveryRef {
   readonly kind: 'channel';
   readonly channelId: string;
-  readonly conversationId: string;
+  readonly chatId: string;
 }
 
 /** Opens one turn's routines scope; the runner wraps the turn body. */
@@ -44,13 +44,13 @@ export function createWhatsAppRoutineTurn(
   channelId: string,
 ): WhatsAppRoutineTurn {
   return ({ userId, jid }) => {
-    const conversationRef: WhatsAppDeliveryRef = { kind: 'channel', channelId, conversationId: jid };
+    const chatRef: WhatsAppDeliveryRef = { kind: 'channel', channelId, chatId: jid };
     // Triggers and routines only: a group, and a linked number shared by every
     // agent, is not where the person's Conductor reminders go (as Telegram).
     return routines.beginRoutineTurn({
       userId,
       channel: WHATSAPP_ROUTINE_CHANNEL,
-      conversationRef,
+      chatRef,
       conductorBinding: false,
     });
   };
@@ -59,13 +59,13 @@ export function createWhatsAppRoutineTurn(
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 
 /** The chat a delivery ref names, or undefined when it names none. */
-export function parseDeliveryRef(ref: unknown): { conversationId: string; asChannelKey: string | undefined } | undefined {
+export function parseDeliveryRef(ref: unknown): { chatId: string; asChannelKey: string | undefined } | undefined {
   if (!isRecord(ref)) return undefined;
-  const conversationId = ref['conversationId'];
-  if (typeof conversationId !== 'string' || conversationId.trim() === '') return undefined;
+  const chatId = ref['chatId'];
+  if (typeof chatId !== 'string' || chatId.trim() === '') return undefined;
   const raw = ref['asChannelKey'];
   const asChannelKey = typeof raw === 'string' && raw.trim() !== '' ? raw.trim() : undefined;
-  return { conversationId, asChannelKey };
+  return { chatId, asChannelKey };
 }
 
 export interface WhatsAppProactiveSendDeps {
@@ -74,15 +74,15 @@ export interface WhatsAppProactiveSendDeps {
 }
 
 export function createWhatsAppProactiveSend(deps: WhatsAppProactiveSendDeps): ProactiveSend {
-  return async (conversationRef, message) => {
-    const ref = parseDeliveryRef(conversationRef);
+  return async (chatRef, message) => {
+    const ref = parseDeliveryRef(chatRef);
     if (!ref) throw new Error('not a WhatsApp delivery: the ref names no WhatsApp chat');
     if (ref.asChannelKey !== undefined) {
       throw new Error(
         `this WhatsApp installation is one number and runs no bot '${ref.asChannelKey}'; nothing was sent`,
       );
     }
-    const target = conversationTarget(ref.conversationId, deps.policy);
+    const target = chatTarget(ref.chatId, deps.policy);
     if ('refusal' in target) throw new Error(`${target.refusal.message}; nothing was sent`);
     // "Nothing to report this run": dropped, the run history keeps the turn.
     if (isNoReply(message)) return;

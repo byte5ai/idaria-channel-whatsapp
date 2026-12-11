@@ -89,7 +89,7 @@ export function createTurnHandler(deps: TurnHandlerDeps): TurnHandler {
     } catch (err) {
       deps.log('error', 'failed to send WhatsApp message', {
         error: (err as Error).message,
-        conversationId: jid,
+        chatId: jid,
       });
     }
   }
@@ -106,7 +106,7 @@ export function createTurnHandler(deps: TurnHandlerDeps): TurnHandler {
   return {
     async handle(turn) {
       try {
-        const jid = turn.conversationId;
+        const jid = turn.chatId;
         const origin = buildTurnOrigin(turn, messageIdOf(turn));
         const route = deps.route(turn, routePrincipalOf(turn, origin));
         const agent = route.chatAgent;
@@ -147,12 +147,12 @@ export function createTurnHandler(deps: TurnHandlerDeps): TurnHandler {
           },
         );
         if (isNoReply(answer)) {
-          logNoReplyDrop(turn.channelId, { conversationId: turn.conversationId });
+          logNoReplyDrop(turn.channelId, { chatId: turn.chatId });
           return;
         }
         if (route.decision === 'reject' && answer.speaker?.kind !== 'system') {
           deps.log('error', 'a rejected turn produced a non-system answer; posting the notice instead', {
-            conversationId: jid,
+            chatId: jid,
           });
           await deps.emitter.emit(jid, rejectAnswer(route));
           return;
@@ -162,19 +162,19 @@ export function createTurnHandler(deps: TurnHandlerDeps): TurnHandler {
         deps.log('error', 'failed to handle WhatsApp turn', {
           error: (err as Error).message,
           errorName: (err as Error).name,
-          conversationId: turn.conversationId,
+          chatId: turn.chatId,
         });
         // Fail loud (INV-7): the user is told, as the system, never as an agent.
-        await emitSafely(turn.conversationId, systemAnswer(TURN_FAILED_TEXT));
+        await emitSafely(turn.chatId, systemAnswer(TURN_FAILED_TEXT));
       }
     },
 
     async refuse(turn, reason) {
-      deps.log('warn', 'WhatsApp turn refused', { reason, conversationId: turn.conversationId });
-      const last = lastRefusal.get(turn.conversationId);
+      deps.log('warn', 'WhatsApp turn refused', { reason, chatId: turn.chatId });
+      const last = lastRefusal.get(turn.chatId);
       if (last !== undefined && now() - last < REFUSAL_NOTICE_WINDOW_MS) return;
-      lastRefusal.set(turn.conversationId, now());
-      await emitSafely(turn.conversationId, systemAnswer(GROUP_ROSTER_UNAVAILABLE_TEXT));
+      lastRefusal.set(turn.chatId, now());
+      await emitSafely(turn.chatId, systemAnswer(GROUP_ROSTER_UNAVAILABLE_TEXT));
     },
   };
 }
