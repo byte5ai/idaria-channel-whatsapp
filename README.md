@@ -67,7 +67,7 @@ Groups are ignored by default (**Ignore groups** on). With it off:
 
 ## Install
 
-1. Install from the [idaria Hub](https://hub.idaria.ai) in the idaria admin UI (Store, Upload), or drop the built ZIP in directly.
+1. Install from the [idaria Hub](https://hub.idaria.ai) in idaria Admin (Store, Upload), or drop the built ZIP in directly.
 2. There is no API key. Fill the setup fields below, then start the plugin.
 3. On first start, scan the QR code with WhatsApp on the phone (Linked Devices) to pair.
 
