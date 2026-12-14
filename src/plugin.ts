@@ -154,7 +154,7 @@ export async function activate(ctx: PluginContext, core: CoreApi): Promise<Chann
     onGroupMembershipChanged: (groupJid) => roster.invalidate(groupJid),
   });
 
-  // QR / status admin UI. web-ui renders this as an iframe (manifest
+  // QR / status plugin page. idaria Admin renders this as an iframe (manifest
   // `admin_ui_path`); the UI fetches its JSON API with RELATIVE paths so it
   // resolves through the `/bot-api` rewrite.
   const here = path.dirname(fileURLToPath(import.meta.url));
@@ -182,7 +182,7 @@ export async function activate(ctx: PluginContext, core: CoreApi): Promise<Chann
   );
   if (routines) core.log('info', 'WhatsApp proactive send registered (triggers and routines deliver to their chat)');
 
-  core.log('info', 'WhatsApp channel activated — open the admin UI to scan the pairing QR', {
+  core.log('info', 'WhatsApp channel activated — open the plugin page in idaria Admin to scan the pairing QR', {
     adminUi: '/api/whatsapp-channel/admin/index.html',
     ignoreGroups,
     allowlisted: allowlist.size,

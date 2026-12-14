@@ -4,7 +4,7 @@
  * written by the WhatsApp connection (on every `connection.update`).
  *
  * It is intentionally a plain mutable object — there is exactly one writer
- * (the Baileys event loop) and N readers (admin-UI poll requests), and the
+ * (the Baileys event loop) and N readers (poll requests from the plugin page), and the
  * fields are independent scalars, so no locking is needed.
  */
 

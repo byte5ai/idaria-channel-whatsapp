@@ -48,7 +48,7 @@ lifecycle:
 
 # ---------------------------------------------------------------------------
 # Setup. WhatsApp Web auth is NOT a secret — it is the QR linked-device
-# scan, done AFTER install in the admin UI. So there is no secret to collect
+# scan, done AFTER install on the plugin's page in idaria Admin. So there is no secret to collect
 # here; self_test stays false (we cannot ping WhatsApp without a live scan).
 # These fields only tune routing/access policy.
 # ---------------------------------------------------------------------------
@@ -65,7 +65,7 @@ setup:
       The fields below are optional — just **install**.
 
       ### 2. Scan the QR code
-      1. After installing, open the **plugin admin UI** (connection status).
+      1. After installing, open the plugin's **WhatsApp page in idaria Admin** (connection status).
       2. A **QR code** appears.
       3. On your phone: **WhatsApp → Settings → Linked Devices → Link a Device**
          → scan the QR code.
@@ -104,7 +104,7 @@ setup:
       Felder unten sind optional — direkt **installieren**.
 
       ### 2. QR-Code scannen
-      1. Öffne nach der Installation die **Plugin-Admin-UI** (Verbindungsstatus).
+      1. Öffne nach der Installation die **WhatsApp-Seite des Plugins in idaria Admin** (Verbindungsstatus).
       2. Es erscheint ein **QR-Code**.
       3. Auf dem Telefon: **WhatsApp → Einstellungen → Verknüpfte Geräte →
          Gerät verknüpfen** → QR-Code scannen.
@@ -213,7 +213,7 @@ optional_requires:
   - "routinesIntegration@1"
 provides: []
 
-# Generic admin-UI iframe surface (rendered by web-ui for any plugin that
+# Generic plugin page in idaria Admin (an iframe rendered for any plugin that
 # declares admin_ui_path). This is where the administrator scans the QR code.
 admin_ui_path: "/api/whatsapp-channel/admin/index.html"
 

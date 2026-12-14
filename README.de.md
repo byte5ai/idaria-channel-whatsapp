@@ -26,7 +26,7 @@ Verbindet WhatsApp über WhatsApp Web (Baileys) mit idaria. Es koppelt sich per 
 
 ## So funktioniert es in idaria
 
-Ein Kanal-Plugin (`kind: channel`). Der idaria-Kernel aktiviert es aus der `manifest.yaml`. Das Plugin öffnet eine WhatsApp-Web-Session, leitet jeden eingehenden Chat an die Agentenlaufzeit weiter und sendet die Antwort zurück. Es braucht zuerst einen Modell-Provider, der der Agentenlaufzeit zugewiesen ist.
+Ein Kanal-Plugin (`kind: channel`). Der idaria-Kernel aktiviert es aus der `manifest.yaml`. Das Plugin öffnet eine WhatsApp-Web-Session, leitet jeden eingehenden Chat an die Agentenlaufzeit weiter und sendet die Antwort zurück. Es braucht zuerst einen Modell-Provider, dessen Modell deinen Agenten zugewiesen ist.
 
 ## Einen Agenten ansprechen
 
@@ -71,7 +71,7 @@ Gruppen werden standardmäßig ignoriert (**Ignore groups** an). Ist das aus:
 2. Es gibt keinen API-Key. Fülle die unten stehenden Setup-Felder aus und starte das Plugin.
 3. Scanne beim ersten Start den QR-Code mit WhatsApp auf dem Handy (Verknüpfte Geräte), um zu koppeln.
 
-Weise der Agentenlaufzeit zuerst ein Modell zu, sonst hat der Chat-Agent kein Modell für die Antwort.
+Weise deinen Agenten zuerst ein Modell zu, sonst hat der Agent kein Modell für die Antwort.
 
 ## Konfiguration
 

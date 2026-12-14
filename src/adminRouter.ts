@@ -16,9 +16,9 @@ export interface AdminRouterDeps {
 }
 
 /**
- * Express router for the WhatsApp admin UI. Mounted by `activate()` at
+ * Express router for the WhatsApp plugin page in idaria Admin. Mounted by `activate()` at
  * `/api/whatsapp-channel/admin` via `ctx.routes.register`, then surfaced as an
- * iframe by web-ui because the manifest declares `admin_ui_path`. Serves the
+ * iframe by idaria Admin because the manifest declares `admin_ui_path`. Serves the
  * single-file QR page plus a tiny JSON API the page polls.
  *
  * Response contract (host smoke-checks this): every endpoint returns

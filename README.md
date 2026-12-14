@@ -26,7 +26,7 @@ Connects WhatsApp to idaria over WhatsApp Web (Baileys). It pairs as a linked de
 
 ## How it works in idaria
 
-A channel plugin (`kind: channel`). The idaria kernel activates it from `manifest.yaml`. The plugin opens a WhatsApp Web session, forwards each inbound chat to the agent runtime, and sends the response back. It needs a model provider assigned to the agent runtime first.
+A channel plugin (`kind: channel`). The idaria kernel activates it from `manifest.yaml`. The plugin opens a WhatsApp Web session, forwards each inbound chat to the agent runtime, and sends the response back. It needs a model provider whose model is assigned to your agents first.
 
 ## Addressing an agent
 
@@ -71,7 +71,7 @@ Groups are ignored by default (**Ignore groups** on). With it off:
 2. There is no API key. Fill the setup fields below, then start the plugin.
 3. On first start, scan the QR code with WhatsApp on the phone (Linked Devices) to pair.
 
-Assign a model to the agent runtime first, otherwise the chat agent has no model to reply with.
+Assign a model to your agents first, otherwise the agent has no model to reply with.
 
 ## Configuration
 

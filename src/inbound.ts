@@ -156,7 +156,7 @@ export function buildTurnOrigin(turn: IncomingTurn, messageId: string | undefine
 }
 
 /**
- * Translate a native WhatsApp message into the core `IncomingTurn` shape.
+ * Translate a native WhatsApp message into the kernel `IncomingTurn` shape.
  * The text is passed through verbatim, so `/agent`, `/agent <Name>` and
  * `/agents` reach the agent the channel resolver returns as ordinary messages
  * (WhatsApp has no native bot commands); that agent carries them out.

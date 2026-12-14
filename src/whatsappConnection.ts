@@ -62,7 +62,7 @@ const RECONNECT_DELAY_MS = 3_000;
 /**
  * Owns the long-lived WhatsApp Web (Baileys) socket: connect → emit QR →
  * linked → reconnect-on-drop. Drives the shared {@link ChannelState} so the
- * admin UI can render the pairing QR / connection status, and forwards each
+ * plugin page in idaria Admin can render the pairing QR / connection status, and forwards each
  * inbound text message as an {@link IncomingTurn}.
  */
 export class WhatsAppConnection {
@@ -143,7 +143,7 @@ export class WhatsAppConnection {
       try {
         const qrDataUrl = await QRCode.toDataURL(qr, { margin: 1, width: 320 });
         patchState(this.deps.state, { status: 'qr', qrDataUrl, lastError: null });
-        this.deps.log('info', 'WhatsApp pairing QR ready — scan it in the admin UI');
+        this.deps.log('info', 'WhatsApp pairing QR ready — scan it on the plugin page in idaria Admin');
       } catch (err) {
         this.deps.log('error', 'failed to render pairing QR', { error: (err as Error).message });
       }
@@ -209,7 +209,7 @@ export class WhatsAppConnection {
         //   • self-chat ("Nachricht an mich selbst") — the administrator testing/using it,
         //   • (dedicated account) others write in → those are fromMe:false anyway.
         // We must still NOT answer the administrator's messages in OTHER chats (their
-        // private conversations) nor our own replies (which land fromMe:true in
+        // private chats) nor our own replies (which land fromMe:true in
         // the user's chat). Rule: drop fromMe UNLESS it's the self-chat.
         const fromMe = Boolean(msg.key.fromMe);
         const normJid = jidNormalizedUser(remoteJid);
