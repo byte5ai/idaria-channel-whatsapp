@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * publish.mjs — publish a built plugin ZIP to an idaria Hub registry.
+ * publish.mjs — publish a built plugin ZIP to an idaria Hub source.
  *
  * Env:
  *   HUB                target base URL (default https://hub.idaria.ai)
@@ -10,7 +10,7 @@
  * Usage:
  *   HUB_PUBLISH_TOKEN=… node scripts/publish.mjs out/<id>-<version>.zip
  *
- * Prints the catalog before/after and the publish response. Exits non-zero on
+ * Prints the index before/after and the publish response. Exits non-zero on
  * any non-2xx so CI can gate on it.
  */
 import { readFileSync } from 'node:fs';
@@ -38,7 +38,7 @@ async function getIndex() {
 }
 
 const before = await getIndex().catch((e) => ({ error: String(e) }));
-console.log('catalog before:', JSON.stringify(ids(before)));
+console.log('index before:', JSON.stringify(ids(before)));
 
 const bytes = readFileSync(zipPath);
 const form = new FormData();
@@ -57,4 +57,4 @@ console.log(text);
 if (!res.ok) process.exit(1);
 
 const after = await getIndex().catch((e) => ({ error: String(e) }));
-console.log('catalog after:', JSON.stringify(ids(after)));
+console.log('index after:', JSON.stringify(ids(after)));

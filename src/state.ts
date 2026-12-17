@@ -4,14 +4,14 @@
  * written by the WhatsApp connection (on every `connection.update`).
  *
  * It is intentionally a plain mutable object — there is exactly one writer
- * (the Baileys event loop) and N readers (admin-UI poll requests), and the
+ * (the Baileys event loop) and N readers (poll requests from the plugin page), and the
  * fields are independent scalars, so no locking is needed.
  */
 
 export type ConnectionStatus =
   | 'starting' // activate() called, socket not yet created
   | 'connecting' // socket open, handshaking / reconnecting
-  | 'qr' // waiting for the operator to scan the QR
+  | 'qr' // waiting for the administrator to scan the QR
   | 'connected' // linked + online
   | 'logged_out' // device unlinked from the phone — needs a fresh scan
   | 'error'; // unexpected fatal error (see lastError)
@@ -22,7 +22,7 @@ export interface ChannelState {
   qrDataUrl: string | null;
   /** The linked WhatsApp identity once connected (e.g. "Bot · 49170…"). */
   me: { id: string; name?: string } | null;
-  /** Last error message surfaced to the operator, or null. */
+  /** Last error message surfaced to the administrator, or null. */
   lastError: string | null;
   /** Epoch-ms of the last state transition — lets the UI show "x s ago". */
   updatedAt: number;

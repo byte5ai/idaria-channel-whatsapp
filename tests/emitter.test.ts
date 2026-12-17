@@ -26,9 +26,9 @@ const sources = readdirSync(SRC)
 function turn(text = 'Hallo'): IncomingTurn {
   return {
     channelId: 'wa',
-    conversationId: '4917@s.whatsapp.net',
+    chatId: '4917@s.whatsapp.net',
     userRef: { kind: 'whatsapp-phone', id: '4917@s.whatsapp.net' },
-    conversationType: 'direct',
+    chatType: 'direct',
     text,
   };
 }
@@ -107,7 +107,7 @@ describe('criterion 5: every WhatsApp output carries a speaker (agent or system)
     assert.ok(speakers.every((s) => s !== undefined), 'no emission without a speaker');
     assert.equal(sent.length, 3);
 
-    // one refusal notice per conversation per window
+    // one refusal notice per chat per window
     await handler.refuse(turn(), 'group_roster_unavailable');
     assert.equal(sent.length, 3);
     clock += REFUSAL_NOTICE_WINDOW_MS + 1;
@@ -139,17 +139,17 @@ describe('criterion 5: every WhatsApp output carries a speaker (agent or system)
     assert.equal(sent.length, 0);
   });
 
-  it('hands the kernel the conversation context: origin with group statement, user, scope', async () => {
+  it('hands the kernel the chat context: origin with group statement, user, scope', async () => {
     const { emitter } = recordingEmitter();
     const agent = fakeAgent([{ text: 'ok', speaker: mira }]);
     const handler = createTurnHandler({ route: boundRoute(agent), emitter, log: () => {} });
-    await handler.handle({ ...turn('/agent Mira'), conversationId: '1203@g.us', conversationType: 'group' });
+    await handler.handle({ ...turn('/agent Mira'), chatId: '1203@g.us', chatType: 'group' });
     const input = agent.inputs[0]!;
     assert.equal(input['userMessage'], '/agent Mira');
     assert.equal(input['sessionScope'], 'whatsapp:1203@g.us');
     const origin = input['origin'] as Record<string, unknown>;
     assert.equal(origin['channelType'], 'whatsapp');
-    assert.equal(origin['conversationType'], 'group');
-    assert.equal(origin['channelConversationId'], '1203@g.us');
+    assert.equal(origin['chatType'], 'group');
+    assert.equal(origin['channelChatId'], '1203@g.us');
   });
 });

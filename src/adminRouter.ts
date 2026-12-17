@@ -9,16 +9,16 @@ export interface AdminRouterDeps {
   state: ChannelState;
   /** True during the kernel's admin-route smoke probe — return mock data. */
   smokeMode: boolean;
-  /** Operator-triggered re-pair (unlink + fresh QR). */
+  /** Administrator-triggered re-pair (unlink + fresh QR). */
   onLogout: () => Promise<void>;
   /** The server log, for the original of a failed logout. */
   log?: (line: string) => void;
 }
 
 /**
- * Express router for the WhatsApp admin UI. Mounted by `activate()` at
+ * Express router for the WhatsApp plugin page in idaria Admin. Mounted by `activate()` at
  * `/api/whatsapp-channel/admin` via `ctx.routes.register`, then surfaced as an
- * iframe by web-ui because the manifest declares `admin_ui_path`. Serves the
+ * iframe by idaria Admin because the manifest declares `admin_ui_path`. Serves the
  * single-file QR page plus a tiny JSON API the page polls.
  *
  * Response contract (host smoke-checks this): every endpoint returns
@@ -59,7 +59,7 @@ export function createAdminRouter(deps: AdminRouterDeps): Router {
       await deps.onLogout();
       res.json({ ok: true });
     } catch (err) {
-      logPlatformError('logout_failed', 'operator logout failed', err, deps.log);
+      logPlatformError('logout_failed', 'administrator logout failed', err, deps.log);
       res.status(500).json({ ok: false, error: platformErrorText('logout_failed') });
     }
   });

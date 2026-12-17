@@ -1,4 +1,4 @@
-import type { ConversationMessageEvent, IncomingTurn, LogLevel } from '@idaria/channel-sdk';
+import type { ChatMessageEvent, IncomingTurn, LogLevel } from '@idaria/channel-sdk';
 
 import { WHATSAPP_CHANNEL_TYPE } from './emit.js';
 import type { OwnIdentity } from './groupAddressing.js';
@@ -7,7 +7,7 @@ import { messageIdOf } from './inbound.js';
 /** How a message reached the bot: the reason it counts as addressed to it. */
 export type MessageAddressing = 'direct' | 'mention' | 'reply_to_bot' | 'agent_command';
 
-/** What the kernel wants of a conversation: every human message, only what addresses the bot, or nothing. */
+/** What the kernel wants of a chat: every human message, only what addresses the bot, or nothing. */
 export type DeliveryMode = 'all' | 'addressed' | 'none';
 
 /**
@@ -31,18 +31,18 @@ export const REPORT_TIMEOUT_MS = 1_500;
 
 export interface MessageEventDeps {
   readonly channelId: string;
-  /** `core.emitConversationMessage`; absent on a kernel before #2043. */
-  readonly emit: ((event: ConversationMessageEvent) => void) | undefined;
+  /** `core.emitChatMessage`; absent on a kernel before #2043. */
+  readonly emit: ((event: ChatMessageEvent) => void) | undefined;
   /**
-   * `core.reportConversationMessage`: like `emit`, but the kernel says whether
+   * `core.reportChatMessage`: like `emit`, but the kernel says whether
    * it took the message as the typed answer to an open question. Absent on an
    * older kernel: `emit` and the turn runs as before.
    */
-  readonly report: ((event: ConversationMessageEvent) => Promise<{ answeredCard: boolean }>) | undefined;
+  readonly report: ((event: ChatMessageEvent) => Promise<{ answeredCard: boolean }>) | undefined;
   /** Upper bound of the wait for `report`; default {@link REPORT_TIMEOUT_MS}. */
   readonly reportTimeoutMs?: number;
-  /** `core.conversationDelivery` / `isAllMessagesSubscribed`, already feature-detected; absent = ask nobody. */
-  readonly delivery: ((conversationId: string, channelKey: string) => DeliveryMode) | undefined;
+  /** `core.chatDelivery` / `isAllMessagesSubscribed`, already feature-detected; absent = ask nobody. */
+  readonly delivery: ((chatId: string, channelKey: string) => DeliveryMode) | undefined;
   readonly installationKey: () => string | undefined;
   readonly log: (level: LogLevel, message: string, context?: Record<string, unknown>) => void;
   readonly now?: () => Date;
@@ -61,7 +61,7 @@ export interface MessageEvents {
    * its platform-stated author, the WhatsApp id of the message it quotes
    * (`replyToMessageId`) and whether it addresses the bot (`addressedToBot`).
    * An addressed message that would start a turn is reported with
-   * `reportConversationMessage` (bounded by a short timeout), so a typed answer
+   * `reportChatMessage` (bounded by a short timeout), so a typed answer
    * to a poll starts no turn. Never throws and never delays the turn for long.
    * `mode` lets the caller leave the turn to the engine on `all`.
    */
@@ -95,19 +95,19 @@ export function createMessageEvents(deps: MessageEventDeps): MessageEvents {
   const unreported = (mode: DeliveryMode): CreatedOutcome => ({ mode, answeredCard: false });
 
   /** Ask the kernel whether it consumed the message; a timeout or an error means "no". */
-  async function reported(event: ConversationMessageEvent, conversationId: string): Promise<boolean> {
+  async function reported(event: ChatMessageEvent, chatId: string): Promise<boolean> {
     if (!deps.report) return false;
     try {
       const answer = await withTimeout(deps.report(event), timeoutMs);
       if (answer === undefined) {
-        deps.log('warn', 'the kernel did not answer a message report in time; the turn starts', { conversationId });
+        deps.log('warn', 'the kernel did not answer a message report in time; the turn starts', { chatId });
         return false;
       }
       return answer.answeredCard === true;
     } catch (err) {
-      deps.log('warn', 'could not report a conversation message; the turn starts', {
+      deps.log('warn', 'could not report a chat message; the turn starts', {
         error: (err as Error).message,
-        conversationId,
+        chatId,
       });
       return false;
     }
@@ -119,18 +119,18 @@ export function createMessageEvents(deps: MessageEventDeps): MessageEvents {
       if (!deps.emit || !key) return unreported('none');
       try {
         // Without an answer from the kernel only what addresses the bot is handed over.
-        const mode = deps.delivery?.(turn.conversationId, key) ?? 'addressed';
+        const mode = deps.delivery?.(turn.chatId, key) ?? 'addressed';
         const addressed = isAddressedToBot(addressing);
         if (mode === 'none' || (mode === 'addressed' && !addressed)) return unreported(mode);
         const messageId = messageIdOf(turn);
         // No id to name the message by: nothing to emit, so the turn must not be left to the engine.
         if (!messageId) return unreported('addressed');
         const quoted = turn.metadata?.['quotedMessageId'];
-        const event: ConversationMessageEvent = {
+        const event: ChatMessageEvent = {
           channelId: deps.channelId,
           channelType: WHATSAPP_CHANNEL_TYPE,
-          conversationId: turn.conversationId,
-          ...(turn.conversationType ? { conversationType: turn.conversationType } : {}),
+          chatId: turn.chatId,
+          ...(turn.chatType ? { chatType: turn.chatType } : {}),
           receivedByChannelKey: key,
           messageId,
           revision: 0,
@@ -145,15 +145,15 @@ export function createMessageEvents(deps: MessageEventDeps): MessageEvents {
         // Where the channel starts a turn for this message (addressed, not `all`),
         // the kernel says whether the message was a typed answer instead.
         if (mode === 'addressed' && addressed && deps.report) {
-          return { mode, answeredCard: await reported(event, turn.conversationId) };
+          return { mode, answeredCard: await reported(event, turn.chatId) };
         }
         deps.emit(event);
         return unreported(mode);
       } catch (err) {
         // A failed emit must never break the message that carried it.
-        deps.log('warn', 'could not emit a conversation message event', {
+        deps.log('warn', 'could not emit a chat message event', {
           error: (err as Error).message,
-          conversationId: turn.conversationId,
+          chatId: turn.chatId,
         });
         return unreported('none');
       }
@@ -164,7 +164,7 @@ export function createMessageEvents(deps: MessageEventDeps): MessageEvents {
 /**
  * One addressed message: report it to the kernel first, then start the turn
  * unless the kernel took the message as a typed answer (`answeredCard`: no pace
- * acknowledgement, no agent reply) or reads the conversation for a facilitation
+ * acknowledgement, no agent reply) or reads the chat for a moderation
  * (`all`: the engine drives). Resolves to whether a turn was started.
  */
 export async function handleAddressed(

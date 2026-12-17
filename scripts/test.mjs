@@ -6,7 +6,7 @@
  * existing dev dependency) bundles each `tests/*.test.ts` into `.test-build/`
  * first. The `@idaria/*` SDK packages are provided by the idaria host at
  * runtime; for the tests they come from npm as exact devDependencies (ADR 0405
- * in byte5ai/idaria) and are bundled from node_modules, so no core checkout is
+ * in byte5ai/idaria) and are bundled from node_modules, so no kernel checkout is
  * needed.
  *
  * Baileys stays external (installed from npm).

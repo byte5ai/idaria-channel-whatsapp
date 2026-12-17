@@ -5,7 +5,7 @@ schema_version: "1"
 # ---------------------------------------------------------------------------
 # Schema of truth: docs/harness-platform/manifest-schema.v1.yaml (section 14).
 # A channel ROUTES turns — it has NO capabilities / playbook of its own. It
-# receives native WhatsApp events, translates them to the core IncomingTurn
+# receives native WhatsApp events, translates them to the kernel IncomingTurn
 # shape, calls core.handleTurnStream(turn), and renders the answer back to
 # WhatsApp. Auth is the WhatsApp Web "linked device" QR flow (like OpenClaw).
 # ===========================================================================
@@ -15,8 +15,8 @@ identity:
   kind: "channel"
   domain: "whatsapp"
   name: "WhatsApp"
-  version: "0.5.1"                         # === package.json "version"
-  description: "WhatsApp-Channel via WhatsApp Web (Baileys, QR-Linked-Device). Routet WhatsApp-Chats an deine Agenten."
+  version: "0.6.0"                         # === package.json "version"
+  description: "WhatsApp-Kanal via WhatsApp Web (Baileys, QR-Linked-Device). Routet WhatsApp-Chats an deine Agenten."
   authors:
     - name: "byte5 GmbH"
       email: "info@idaria.ai"
@@ -32,7 +32,9 @@ compat:
   # 1.120.0 is the first version on npm. `npm run build` checks it.
   # (0.3.0 needed 1.87.0: typed replies to answer elements use the channel-sdk
   # 0.3.13 PendingInteractiveStore, round G4, criterion 30.)
-  core: ">=1.120.0 <2.0"
+  # 0.6.0 raises it to 2.0.0, the kernel that renamed its code names to the
+  # glossary (byte5ai/idaria#2978): chatId, chatDelivery, ChatSendProvider.
+  core: ">=2.0.0 <3.0"
   node: ">=20"
 
 depends_on: []
@@ -45,8 +47,8 @@ lifecycle:
     secrets: "delete"
 
 # ---------------------------------------------------------------------------
-# Setup. WhatsApp Web auth is NOT a credential — it is the QR linked-device
-# scan, done AFTER install in the admin UI. So there is no secret to collect
+# Setup. WhatsApp Web auth is NOT a secret — it is the QR linked-device
+# scan, done AFTER install on the plugin's page in idaria Admin. So there is no secret to collect
 # here; self_test stays false (we cannot ping WhatsApp without a live scan).
 # These fields only tune routing/access policy.
 # ---------------------------------------------------------------------------
@@ -63,7 +65,7 @@ setup:
       The fields below are optional — just **install**.
 
       ### 2. Scan the QR code
-      1. After installing, open the **plugin admin UI** (connection status).
+      1. After installing, open the plugin's **WhatsApp page in idaria Admin** (connection status).
       2. A **QR code** appears.
       3. On your phone: **WhatsApp → Settings → Linked Devices → Link a Device**
          → scan the QR code.
@@ -94,7 +96,7 @@ setup:
     de: |
       ## WhatsApp verknüpfen
 
-      Dieser Channel nutzt **WhatsApp Web** (verknüpftes Gerät) — **kein** API-Key,
+      Dieser Kanal nutzt **WhatsApp Web** (verknüpftes Gerät) — **kein** API-Key,
       **keine** Meta-Registrierung. Du scannst nach der Installation einen
       QR-Code, genau wie beim Verknüpfen von WhatsApp Web am Desktop.
 
@@ -102,7 +104,7 @@ setup:
       Felder unten sind optional — direkt **installieren**.
 
       ### 2. QR-Code scannen
-      1. Öffne nach der Installation die **Plugin-Admin-UI** (Verbindungsstatus).
+      1. Öffne nach der Installation die **WhatsApp-Seite des Plugins in idaria Admin** (Verbindungsstatus).
       2. Es erscheint ein **QR-Code**.
       3. Auf dem Telefon: **WhatsApp → Einstellungen → Verknüpfte Geräte →
          Gerät verknüpfen** → QR-Code scannen.
@@ -157,7 +159,7 @@ setup:
 # ---------------------------------------------------------------------------
 # Permissions. ctx.memory persists the Baileys auth-state (creds + signal
 # keys) so the linked device survives restarts. network.outbound is declared
-# for the operator permissions summary — Baileys opens its OWN WebSocket to
+# for the administrator permissions summary — Baileys opens its OWN WebSocket to
 # WhatsApp (it does not route through ctx.http), so this list is descriptive,
 # not enforced for this plugin.
 # ---------------------------------------------------------------------------
@@ -184,13 +186,13 @@ permissions:
 # `ctx.services.get`, retiring the `@idaria/channel-whatsapp` row in
 # `STANDALONE_LEGACY_SERVICE_GRANTS_2026_08_20`.
 #
-# `requires:` — `chatAgent@^1` is the orchestrator-published ChatAgentBundle
-# (`resolveChatAgent` throws "orchestrator unavailable" when absent), and
+# `requires:` — `chatAgent@^1` is the ChatAgentBundle the agent runtime publishes
+# (`resolveChatAgent` throws "agent runtime unavailable" when absent), and
 # `@idaria/orchestrator` declares `provides: chatAgent@1`, so the capability
-# resolver resolves the edge and orders the orchestrator first.
+# resolver resolves the edge and orders the agent runtime first.
 #
-# `optional_requires:` — `channelResolver@1` is the multi-orchestrator
-# per-turn router, published by the middleware kernel rather than a plugin
+# `optional_requires:` — `channelResolver@1` is the multi-agent
+# per-turn router, published by the kernel rather than a plugin
 # manifest, and its absence is survivable (a host without a multi-agent
 # registry: the `chatAgent@1` singleton answers every turn; with a resolver
 # `chatAgent@1` is never read, there is no fallback agent, and a reject is
@@ -211,8 +213,8 @@ optional_requires:
   - "routinesIntegration@1"
 provides: []
 
-# Generic admin-UI iframe surface (rendered by web-ui for any plugin that
-# declares admin_ui_path). This is where the operator scans the QR code.
+# Generic plugin page in idaria Admin (an iframe rendered for any plugin that
+# declares admin_ui_path). This is where the administrator scans the QR code.
 admin_ui_path: "/api/whatsapp-channel/admin/index.html"
 
 # ---------------------------------------------------------------------------

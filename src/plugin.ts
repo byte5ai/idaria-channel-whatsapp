@@ -14,7 +14,7 @@ import {
 import type { PluginContext, RoutinesIntegration } from '@idaria/plugin-api';
 
 import { createAdminRouter } from './adminRouter.js';
-import { createMessageEvents, handleAddressed, whatsAppInstallationKey, type DeliveryMode } from './conversationMessages.js';
+import { createMessageEvents, handleAddressed, whatsAppInstallationKey, type DeliveryMode } from './chatMessages.js';
 import { WHATSAPP_CHANNEL_TYPE, createAnswerEmitter } from './emit.js';
 import { createWhatsAppRosterProvider } from './roster.js';
 import { createWhatsAppSendProviders } from './sendProviders.js';
@@ -90,15 +90,15 @@ export async function activate(ctx: PluginContext, core: CoreApi): Promise<Chann
   });
 
   // Polls and question cards: the kernel posts them as numbered text through
-  // `sendToConversation` and turns a typed reply into the `card_answer` from the
+  // `sendToChat` and turns a typed reply into the `card_answer` from the
   // `created` events below (replyToMessageId / addressedToBot). No card code here.
   const delivery = deliveryModeOf(core);
   const messageEvents = createMessageEvents({
     channelId,
-    emit: typeof core.emitConversationMessage === 'function' ? (event) => core.emitConversationMessage?.(event) : undefined,
+    emit: typeof core.emitChatMessage === 'function' ? (event) => core.emitChatMessage?.(event) : undefined,
     report:
-      typeof core.reportConversationMessage === 'function'
-        ? (event) => core.reportConversationMessage?.(event) ?? Promise.resolve({ answeredCard: false })
+      typeof core.reportChatMessage === 'function'
+        ? (event) => core.reportChatMessage?.(event) ?? Promise.resolve({ answeredCard: false })
         : undefined,
     delivery,
     installationKey: () => whatsAppInstallationKey(conn.ownIdentity()),
@@ -113,8 +113,8 @@ export async function activate(ctx: PluginContext, core: CoreApi): Promise<Chann
   if (typeof core.registerTargetedSendProvider === 'function') {
     core.registerTargetedSendProvider(channelId, sendProviders.targeted);
   }
-  if (typeof core.registerConversationSendProvider === 'function') {
-    core.registerConversationSendProvider(channelId, sendProviders.conversation);
+  if (typeof core.registerChatSendProvider === 'function') {
+    core.registerChatSendProvider(channelId, sendProviders.chat);
   }
 
   const roster = createWhatsAppRosterProvider({
@@ -124,7 +124,7 @@ export async function activate(ctx: PluginContext, core: CoreApi): Promise<Chann
     log: (line) => core.log('warn', line),
   });
   // Feature-detect: kernels that predate the roster seam simply never get a
-  // provider and keep treating every conversation as direct.
+  // provider and keep treating every chat as direct.
   if (typeof core.registerRosterProvider === 'function') {
     core.registerRosterProvider(channelId, roster);
   } else {
@@ -140,7 +140,7 @@ export async function activate(ctx: PluginContext, core: CoreApi): Promise<Chann
     policy: { ignoreGroups, allowlist },
     // The kernel gets the message first: a typed answer to a poll becomes its
     // card_answer and starts no turn; where it reads everything for a
-    // facilitation the engine drives and the channel starts none either.
+    // moderation the engine drives and the channel starts none either.
     onMessage: async (turn: IncomingTurn, addressing) => {
       await handleAddressed(messageEvents, turn, addressing, () => turns.handle(turn));
     },
@@ -154,7 +154,7 @@ export async function activate(ctx: PluginContext, core: CoreApi): Promise<Chann
     onGroupMembershipChanged: (groupJid) => roster.invalidate(groupJid),
   });
 
-  // QR / status admin UI. web-ui renders this as an iframe (manifest
+  // QR / status plugin page. idaria Admin renders this as an iframe (manifest
   // `admin_ui_path`); the UI fetches its JSON API with RELATIVE paths so it
   // resolves through the `/bot-api` rewrite.
   const here = path.dirname(fileURLToPath(import.meta.url));
@@ -182,7 +182,7 @@ export async function activate(ctx: PluginContext, core: CoreApi): Promise<Chann
   );
   if (routines) core.log('info', 'WhatsApp proactive send registered (triggers and routines deliver to their chat)');
 
-  core.log('info', 'WhatsApp channel activated — open the admin UI to scan the pairing QR', {
+  core.log('info', 'WhatsApp channel activated — open the plugin page in idaria Admin to scan the pairing QR', {
     adminUi: '/api/whatsapp-channel/admin/index.html',
     ignoreGroups,
     allowlisted: allowlist.size,
@@ -208,19 +208,19 @@ function resolveSingleAgent(ctx: PluginContext): ChatAgent | undefined {
 }
 
 /**
- * What the kernel wants of a conversation: `conversationDelivery` where it has
+ * What the kernel wants of a chat: `chatDelivery` where it has
  * it, else `isAllMessagesSubscribed` (all or none); `undefined` when neither.
  */
 function deliveryModeOf(
   core: CoreApi,
-): ((conversationId: string, channelKey: string) => DeliveryMode) | undefined {
-  if (typeof core.conversationDelivery === 'function') {
-    return (conversationId, channelKey) =>
-      core.conversationDelivery?.(WHATSAPP_CHANNEL_TYPE, conversationId, channelKey) ?? 'none';
+): ((chatId: string, channelKey: string) => DeliveryMode) | undefined {
+  if (typeof core.chatDelivery === 'function') {
+    return (chatId, channelKey) =>
+      core.chatDelivery?.(WHATSAPP_CHANNEL_TYPE, chatId, channelKey) ?? 'none';
   }
   if (typeof core.isAllMessagesSubscribed === 'function') {
-    return (conversationId, channelKey) =>
-      core.isAllMessagesSubscribed?.(WHATSAPP_CHANNEL_TYPE, conversationId, channelKey) ? 'all' : 'none';
+    return (chatId, channelKey) =>
+      core.isAllMessagesSubscribed?.(WHATSAPP_CHANNEL_TYPE, chatId, channelKey) ? 'all' : 'none';
   }
   return undefined;
 }

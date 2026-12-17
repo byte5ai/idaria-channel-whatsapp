@@ -10,7 +10,7 @@ import {
   FollowUpOption,
   IncomingTurn,
   OutgoingFileAttachment,
-  PendingUserChoice,
+  PendingClarifyingQuestion,
   TurnOrigin,
 } from '@idaria/channel-sdk';
 
@@ -18,9 +18,9 @@ import {
 const USER_KIND = 'whatsapp-phone' as const;
 const CHANNEL_TYPE = 'whatsapp';
 
-/** The session scope the plugin has always used for a WhatsApp conversation. */
-export function sessionScopeOf(conversationId: string): string {
-  return `${CHANNEL_TYPE}:${conversationId}`;
+/** The session scope the plugin has always used for a WhatsApp chat. */
+export function sessionScopeOf(chatId: string): string {
+  return `${CHANNEL_TYPE}:${chatId}`;
 }
 
 /**
@@ -114,7 +114,7 @@ function quotedMessageIdOf(msg: WAMessage): string | undefined {
  *
  * LID decision: the principal id is the phone-number JID whenever WhatsApp
  * reveals it (`metadata.senderPhoneJid`), so one person is one principal in a
- * direct chat and in any group, and an operator can name them by number. Only
+ * direct chat and in any group, and an administrator can name them by number. Only
  * when WhatsApp shows nothing but the LID, the LID JID is the id. Such a
  * person has a separate principal (their `/agent` selection does not carry to
  * the chat where their number is visible): the LID-to-number mapping is not
@@ -134,7 +134,7 @@ export function routePrincipalOf(turn: IncomingTurn, origin: TurnOrigin): string
 
 /**
  * Where a turn came from, stated by the channel (spec 2042 INV-1, §5.8): the
- * platform's own group-vs-direct statement, the conversation id exactly as the
+ * platform's own group-vs-direct statement, the chat id exactly as the
  * adapter addresses it, and the speaking person. The scope is the one the
  * plugin already used as `sessionScope`, so no existing memory key changes.
  */
@@ -142,10 +142,10 @@ export function buildTurnOrigin(turn: IncomingTurn, messageId: string | undefine
   const principal = parsePrincipal(channelUserPrincipal(principalRefOf(turn)));
   return {
     channelType: CHANNEL_TYPE,
-    scope: parseSessionScope(sessionScopeOf(turn.conversationId)),
+    scope: parseSessionScope(sessionScopeOf(turn.chatId)),
     ...(principal ? { principal } : {}),
-    ...(turn.conversationType ? { conversationType: turn.conversationType } : {}),
-    channelConversationId: turn.conversationId,
+    ...(turn.chatType ? { chatType: turn.chatType } : {}),
+    channelChatId: turn.chatId,
     ...(messageId ? { messageId } : {}),
     speaker: {
       kind: turn.userRef.kind,
@@ -156,7 +156,7 @@ export function buildTurnOrigin(turn: IncomingTurn, messageId: string | undefine
 }
 
 /**
- * Translate a native WhatsApp message into the core `IncomingTurn` shape.
+ * Translate a native WhatsApp message into the kernel `IncomingTurn` shape.
  * The text is passed through verbatim, so `/agent`, `/agent <Name>` and
  * `/agents` reach the agent the channel resolver returns as ordinary messages
  * (WhatsApp has no native bot commands); that agent carries them out.
@@ -172,8 +172,8 @@ export function buildIncomingTurn(channelId: string, msg: WAMessage, text: strin
     channelId,
     channelType: CHANNEL_TYPE,
     channelKey: remoteJid,
-    conversationId: remoteJid,
-    conversationType: isGroup ? 'group' : 'direct',
+    chatId: remoteJid,
+    chatType: isGroup ? 'group' : 'direct',
     userRef: {
       kind: USER_KIND,
       id: normalised,
@@ -194,14 +194,14 @@ export function buildIncomingTurn(channelId: string, msg: WAMessage, text: strin
 /** Normalised, channel-agnostic result drained from a `handleTurnStream`. */
 export interface FoldedAnswer {
   answer: string;
-  pendingUserChoice?: PendingUserChoice;
+  pendingClarifyingQuestion?: PendingClarifyingQuestion;
   followUpOptions?: FollowUpOption[];
   attachments?: DiagramAttachment[];
   fileAttachments?: OutgoingFileAttachment[];
 }
 
 /**
- * Drain the orchestrator stream to its terminal `done` event. We don't stream
+ * Drain the agent runtime stream to its terminal `done` event. We don't stream
  * partial text to WhatsApp (no live message-edit primitive), so only the
  * final answer + sidecars matter. An `error` event is rethrown so the caller
  * can surface a friendly failure message.
@@ -212,7 +212,7 @@ export async function foldStream(stream: AsyncIterable<ChatStreamEvent>): Promis
     if (ev.type === 'done') {
       folded = {
         answer: ev.answer,
-        ...(ev.pendingUserChoice ? { pendingUserChoice: ev.pendingUserChoice } : {}),
+        ...(ev.pendingClarifyingQuestion ? { pendingClarifyingQuestion: ev.pendingClarifyingQuestion } : {}),
         ...(ev.followUpOptions ? { followUpOptions: ev.followUpOptions } : {}),
         ...(ev.attachments ? { attachments: ev.attachments } : {}),
         ...(ev.fileAttachments ? { fileAttachments: ev.fileAttachments } : {}),

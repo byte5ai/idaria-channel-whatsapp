@@ -14,7 +14,7 @@ function render(answer: SemanticAnswer, history = new InMemorySpeakerHistoryStor
 }
 
 describe('speaker name line (INV-4)', () => {
-  it('one agent in a conversation: never a name line', () => {
+  it('one agent in a chat: never a name line', () => {
     const history = new InMemorySpeakerHistoryStore();
     assert.equal(render({ text: 'Hallo', speaker: mira }, history), 'Hallo');
     assert.equal(render({ text: 'Noch eins', speaker: mira }, history), 'Noch eins');
@@ -59,7 +59,7 @@ describe('criteria 29/30: plain text and channel parity', () => {
     assert.equal(text, 'Ich habe Jonas gefragt.\n\nJonas konnte nicht antworten.');
   });
 
-  it('a system notice is its own text, under no agent name, even in a multi-agent conversation', () => {
+  it('a system notice is its own text, under no agent name, even in a multi-agent chat', () => {
     const history = new InMemorySpeakerHistoryStore();
     render({ text: 'a', speaker: mira }, history);
     render({ text: 'b', speaker: jonas }, history);
@@ -129,9 +129,9 @@ describe('criteria 29/30: plain text and channel parity', () => {
 
   it('a group turn is marked as group, a 1:1 as direct', () => {
     const group = buildIncomingTurn('wa', textMessage({ jid: '1203@g.us', participant: '4917@s.whatsapp.net', text: 'hi' }), 'hi');
-    assert.equal(group.conversationType, 'group');
+    assert.equal(group.chatType, 'group');
     assert.equal(group.userRef.id, '4917@s.whatsapp.net');
     const direct = buildIncomingTurn('wa', textMessage({ jid: '4917@s.whatsapp.net', text: 'hi' }), 'hi');
-    assert.equal(direct.conversationType, 'direct');
+    assert.equal(direct.chatType, 'direct');
   });
 });
