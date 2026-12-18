@@ -32,9 +32,10 @@ compat:
   # 1.120.0 is the first version on npm. `npm run build` checks it.
   # (0.3.0 needed 1.87.0: typed replies to answer elements use the channel-sdk
   # 0.3.13 PendingInteractiveStore, round G4, criterion 30.)
-  # 0.6.0 raises it to 2.0.0, the kernel that renamed its code names to the
-  # glossary (byte5ai/idaria#2978): chatId, chatDelivery, ChatSendProvider.
-  core: ">=2.0.0 <3.0"
+  # 0.6.0 raises it to 2.4.0, the first kernel after the glossary rename of
+  # its code names (chatId, chatDelivery, ChatSendProvider) and the SDKs this
+  # version builds against.
+  core: ">=2.4.0 <3.0"
   node: ">=20"
 
 depends_on: []
